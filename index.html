@@ -1,0 +1,2462 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OrbitFace | The Orbital AI Ecosystem</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Three.js for 3D Blueprint Telemetry -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            bg: '#F3F4F6',     // Cleanroom Gray
+                            orange: '#FF4F00', // International Orange
+                            blue: '#0047AB',   // Cobalt Blue
+                            yellow: '#FFEA00', // Kapton Yellow
+                            black: '#0F172A'   // Slate Black
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                        mono: ['"Space Mono"', 'monospace']
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&family=Space+Mono:wght@400;700&display=swap');
+
+        body {
+            background-color: #F3F4F6;
+            color: #0F172A;
+            overflow-x: hidden;
+            background-image: url("data:image/svg+xml,%3Csvg width='40' height='40' viewBox='0 0 40 40' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M0 0h40v40H0V0zm39 39V1H1v38h38z' fill='%230047AB' fill-opacity='0.05' fill-rule='evenodd'/%3E%3C/svg%3E");
+        }
+
+        /* Aerospace Brutalism Core Styles */
+        .brutal-box {
+            background-color: #ffffff;
+            border: 2px solid #0F172A;
+            box-shadow: 4px 4px 0px 0px #0F172A;
+            transition: transform 0.15s ease, box-shadow 0.15s ease;
+        }
+        .brutal-box-hover:hover {
+            transform: translate(2px, 2px);
+            box-shadow: 2px 2px 0px 0px #0F172A;
+        }
+
+        .brutal-btn {
+            background-color: #FF4F00;
+            color: #ffffff;
+            border: 2px solid #0F172A;
+            box-shadow: 3px 3px 0px 0px #0F172A;
+            font-weight: 800;
+            text-transform: uppercase;
+            cursor: pointer;
+            transition: all 0.1s ease;
+        }
+        .brutal-btn:hover:not(:disabled) {
+            transform: translate(1.5px, 1.5px);
+            box-shadow: 1.5px 1.5px 0px 0px #0F172A;
+        }
+        .brutal-btn:active:not(:disabled) {
+            transform: translate(3px, 3px);
+            box-shadow: 0px 0px 0px 0px #0F172A;
+        }
+        .brutal-btn:disabled {
+            background-color: #D1D5DB;
+            color: #6B7280;
+            cursor: not-allowed;
+            box-shadow: none;
+            transform: translate(3px, 3px);
+        }
+
+        .brutal-btn-secondary {
+            background-color: #ffffff;
+            color: #0F172A;
+            border: 2px solid #0F172A;
+            box-shadow: 2px 2px 0px 0px #0F172A;
+            font-weight: 700;
+            text-transform: uppercase;
+            cursor: pointer;
+            transition: all 0.1s ease;
+        }
+        .brutal-btn-secondary:hover {
+            background-color: #FFEA00;
+            transform: translate(1px, 1px);
+            box-shadow: 1px 1px 0px 0px #0F172A;
+        }
+
+        .nav-link {
+            padding-bottom: 4px;
+            border-bottom: 3px solid transparent;
+            transition: all 0.15s;
+            font-weight: 800;
+            color: #64748B;
+            text-transform: uppercase;
+            letter-spacing: -0.025em;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+        .nav-link.active {
+            border-bottom-color: #FF4F00;
+            color: #0F172A;
+        }
+        .nav-link:hover:not(.active) {
+            color: #0F172A;
+        }
+
+        .repo-tab {
+            padding: 0.6rem 1rem;
+            font-weight: 800;
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            border-bottom: 3px solid transparent;
+            color: #64748B;
+            cursor: pointer;
+        }
+        .repo-tab.active {
+            border-bottom-color: #FF4F00;
+            color: #0F172A;
+            background-color: #ffffff;
+        }
+
+        /* 3D Canvas Container */
+        #canvas-container {
+            width: 100%;
+            height: 300px;
+            background-color: #ffffff;
+            border-bottom: 2px solid #0F172A;
+            position: relative;
+            cursor: grab;
+            overflow: hidden;
+        }
+        #canvas-container:active {
+            cursor: grabbing;
+        }
+
+        .scanline {
+            width: 100%;
+            height: 40px;
+            position: absolute;
+            pointer-events: none;
+            background: linear-gradient(0deg, transparent, rgba(255, 79, 0, 0.15), transparent);
+            animation: scan 3.5s linear infinite;
+            z-index: 10;
+        }
+        @keyframes scan {
+            0% { top: -40px; }
+            100% { top: 100%; }
+        }
+
+        /* Toast Notifications */
+        #toast-container {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            z-index: 9999;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            max-width: 360px;
+        }
+        .toast {
+            background: #0F172A;
+            border: 2px solid #FFEA00;
+            color: #ffffff;
+            font-family: 'Space Mono', monospace;
+            font-size: 0.75rem;
+            padding: 12px 14px;
+            box-shadow: 4px 4px 0px #FF4F00;
+            animation: slideIn 0.25s ease-out forwards;
+        }
+        @keyframes slideIn {
+            from { transform: translateX(110%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 10px; height: 10px; }
+        ::-webkit-scrollbar-track { background: #F3F4F6; }
+        ::-webkit-scrollbar-thumb { background: #0047AB; border: 2px solid #0F172A; }
+    </style>
+</head>
+<body class="font-sans antialiased flex flex-col min-h-screen">
+
+    <!-- System Toast Container -->
+    <div id="toast-container"></div>
+
+    <!-- ================= TOP NAVIGATION (HF STYLE) ================= -->
+    <header class="bg-white border-b-2 border-brand-black sticky top-0 z-50">
+        <div class="max-w-[1500px] mx-auto px-4 h-16 flex items-center justify-between gap-4">
+            <!-- Brand & Global Search -->
+            <div class="flex items-center gap-4 lg:gap-6 flex-1 min-w-0">
+                <button onclick="navigateTo('hub')" class="flex items-center gap-2 flex-shrink-0 cursor-pointer">
+                    <div class="bg-brand-orange text-white w-8 h-8 flex items-center justify-center border-2 border-brand-black font-black text-lg shadow-[2px_2px_0_#0F172A]">O</div>
+                    <span class="font-black text-lg tracking-tighter uppercase hidden sm:inline">OrbitFace</span>
+                </button>
+
+                <!-- Real Global Search Input -->
+                <div class="flex border-2 border-brand-black bg-brand-bg items-center w-full max-w-sm focus-within:bg-white focus-within:shadow-[3px_3px_0_#FF4F00] transition-all">
+                    <i class="fa-solid fa-magnifying-glass text-gray-500 pl-3 text-xs"></i>
+                    <input type="text" id="global-search" oninput="handleSearch(this.value)" placeholder="Search models, datasets, papers..." class="bg-transparent border-none outline-none text-brand-black w-full px-2.5 py-1.5 font-mono text-xs font-bold placeholder-gray-400">
+                    <button id="clear-search-btn" onclick="clearSearch()" class="hidden px-2 text-gray-500 hover:text-brand-orange"><i class="fa-solid fa-xmark text-xs"></i></button>
+                </div>
+            </div>
+
+            <!-- Main Nav Links -->
+            <nav class="flex items-center gap-4 lg:gap-6 text-xs lg:text-sm overflow-x-auto py-1">
+                <button onclick="navigateTo('hub')" id="nav-hub" class="nav-link active">Hub</button>
+                <button onclick="navigateTo('leaderboard')" id="nav-leaderboard" class="nav-link flex items-center gap-1">
+                    <i class="fa-solid fa-trophy text-brand-orange"></i> Leaderboard
+                </button>
+                <button onclick="navigateTo('papers')" id="nav-papers" class="nav-link">Papers</button>
+                <button onclick="navigateTo('orgs')" id="nav-orgs" class="nav-link">Organizations</button>
+                <div class="hidden md:block w-px h-5 bg-gray-300"></div>
+                <button onclick="navigateTo('launchpad')" id="nav-launchpad" class="brutal-btn px-3 py-1.5 text-xs flex items-center gap-1.5 flex-shrink-0">
+                    <i class="fa-solid fa-satellite-dish"></i> <span class="hidden sm:inline">Launchpad</span>
+                </button>
+            </nav>
+        </div>
+    </header>
+
+    <!-- ================= MAIN VIEWPORT ================= -->
+    <main class="flex-1 max-w-[1500px] mx-auto w-full px-4 py-6">
+
+        <!-- ======================================================= -->
+        <!-- VIEW 1: THE ECOSYSTEM HUB                               -->
+        <!-- ======================================================= -->
+        <div id="view-hub" class="flex flex-col md:flex-row gap-8 w-full">
+
+            <!-- LEFT SIDEBAR: INTERACTIVE FILTERS -->
+            <aside class="w-full md:w-60 flex-shrink-0 flex flex-col gap-6">
+                <div class="flex items-center justify-between border-b-2 border-brand-black pb-2">
+                    <span class="font-black text-xs uppercase tracking-wider">Telemetry Filters</span>
+                    <button onclick="resetAllFilters()" class="text-[10px] font-mono font-bold text-brand-orange hover:underline uppercase">Reset</button>
+                </div>
+
+                <!-- Tasks Filter -->
+                <div>
+                    <h3 class="font-black text-xs uppercase tracking-tight mb-2 text-gray-500 font-mono">// Space Tasks</h3>
+                    <div id="filter-tasks" class="space-y-1.5 text-xs font-mono font-bold"></div>
+                </div>
+
+                <!-- Orbit Constellation Filter -->
+                <div>
+                    <h3 class="font-black text-xs uppercase tracking-tight mb-2 text-gray-500 font-mono">// Orbit Regime</h3>
+                    <div id="filter-orbits" class="space-y-1.5 text-xs font-mono font-bold"></div>
+                </div>
+
+                <!-- Libraries Filter -->
+                <div>
+                    <h3 class="font-black text-xs uppercase tracking-tight mb-2 text-gray-500 font-mono">// Frameworks</h3>
+                    <div id="filter-libs" class="space-y-1.5 text-xs font-mono font-bold"></div>
+                </div>
+
+                <!-- Mission Manifesto Mini-Card -->
+                <div class="brutal-box bg-brand-blue text-white p-4 mt-2">
+                    <div class="text-[10px] font-mono font-bold bg-brand-yellow text-brand-black inline-block px-1.5 py-0.5 mb-2 border border-brand-black">MISSION_01</div>
+                    <p class="font-black text-sm uppercase leading-tight mb-2">Maximize the Light Cone of Consciousness.</p>
+                    <p class="text-[11px] font-mono text-blue-100 leading-relaxed">Open-source orbital weights, cosmic entropy datasets, and rad-hardened edge AI.</p>
+                </div>
+            </aside>
+
+            <!-- RIGHT CONTENT: FULL ECOSYSTEM FEED -->
+            <div class="flex-1 flex flex-col gap-8 min-w-0">
+
+                <!-- Active Org Filter Banner -->
+                <div id="active-org-banner" class="hidden brutal-box bg-brand-yellow p-3 flex items-center justify-between">
+                    <div class="flex items-center gap-2 font-mono text-xs font-bold">
+                        <i class="fa-solid fa-building"></i>
+                        <span>FILTERING BY ORGANIZATION: <strong id="active-org-name" class="uppercase text-brand-blue"></strong></span>
+                    </div>
+                    <button onclick="filterByOrg(null)" class="brutal-btn-secondary px-2 py-0.5 text-[10px]">Clear Org Filter</button>
+                </div>
+
+                <!-- SECTION 1: ORGANIZATIONS STRIP -->
+                <section id="hub-orgs-section">
+                    <div class="flex justify-between items-center mb-3">
+                        <h2 class="text-base font-black uppercase tracking-tight flex items-center gap-2">
+                            <i class="fa-solid fa-building text-brand-blue"></i> Featured Organizations
+                        </h2>
+                        <button onclick="navigateTo('orgs')" class="text-xs font-mono font-bold text-brand-orange hover:underline">View All &rarr;</button>
+                    </div>
+                    <div id="hub-orgs-strip" class="flex gap-3 overflow-x-auto pb-2"></div>
+                </section>
+
+                <!-- SECTION 2: LEADERBOARD & PAPERS PREVIEW -->
+                <div id="hub-highlights-section" class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    <!-- Endurance Leaderboard Highlight -->
+                    <section class="brutal-box bg-brand-black text-white p-5 relative overflow-hidden flex flex-col">
+                        <i class="fa-solid fa-trophy absolute -right-4 -top-4 text-[96px] text-white opacity-10 pointer-events-none"></i>
+                        <div class="flex justify-between items-center mb-3">
+                            <h2 class="text-sm font-black uppercase tracking-tight flex items-center gap-2 text-brand-yellow">
+                                <i class="fa-solid fa-ranking-star"></i> Open Endurance Leaderboard
+                            </h2>
+                            <span class="text-[10px] font-mono bg-white/10 px-2 py-0.5">LIVE TELEMETRY</span>
+                        </div>
+                        <div id="hub-leaderboard-top" class="bg-white text-brand-black border-2 border-white p-3 flex flex-col gap-2 cursor-pointer hover:bg-brand-yellow transition-colors"></div>
+                        <button onclick="navigateTo('leaderboard')" class="mt-auto pt-4 text-xs font-mono font-bold text-brand-yellow hover:text-white text-left flex items-center gap-1.5">
+                            Explore Full Endurance Rankings <i class="fa-solid fa-arrow-right"></i>
+                        </button>
+                    </section>
+
+                    <!-- Trending Astro-Papers -->
+                    <section class="brutal-box bg-white p-5 flex flex-col">
+                        <div class="flex justify-between items-center mb-3">
+                            <h2 class="text-sm font-black uppercase tracking-tight flex items-center gap-2">
+                                <i class="fa-solid fa-scroll text-brand-orange"></i> Trending Astro-Papers
+                            </h2>
+                            <button onclick="navigateTo('papers')" class="text-xs font-mono font-bold text-brand-blue hover:underline">All Papers &rarr;</button>
+                        </div>
+                        <div id="hub-papers-preview" class="space-y-3 flex-1"></div>
+                    </section>
+                </div>
+
+                <!-- SECTION 3: TRENDING PAYLOADS GRID (MODELS / DATASETS / SPACES) -->
+                <section>
+                    <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 mb-4 border-b-2 border-brand-black pb-2">
+                        <div class="flex items-center gap-5 flex-wrap">
+                            <h2 class="text-lg font-black uppercase tracking-tight flex items-center gap-2">
+                                <i class="fa-solid fa-fire text-brand-orange"></i> Payloads
+                                <span id="payload-count-badge" class="text-xs font-mono bg-brand-black text-white px-2 py-0.5">0</span>
+                            </h2>
+                            <div class="flex gap-4 font-bold text-xs uppercase font-mono">
+                                <button onclick="setRepoTypeFilter('all')" id="subtab-all" class="pb-1 border-b-2 border-brand-orange text-brand-orange">All</button>
+                                <button onclick="setRepoTypeFilter('model')" id="subtab-model" class="pb-1 border-b-2 border-transparent text-gray-500 hover:text-brand-black">Models</button>
+                                <button onclick="setRepoTypeFilter('dataset')" id="subtab-dataset" class="pb-1 border-b-2 border-transparent text-gray-500 hover:text-brand-black">Datasets</button>
+                                <button onclick="setRepoTypeFilter('space')" id="subtab-space" class="pb-1 border-b-2 border-transparent text-gray-500 hover:text-brand-black">Spaces</button>
+                            </div>
+                        </div>
+
+                        <div class="flex items-center gap-2">
+                            <select id="sort-select" onchange="renderHubGrid()" class="border-2 border-brand-black bg-white px-2.5 py-1 text-xs font-mono font-bold outline-none cursor-pointer">
+                                <option value="uplinks">Sort: Most Uplinks</option>
+                                <option value="likes">Sort: Most Liked</option>
+                                <option value="recent">Sort: Newest First</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div id="hub-grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 pb-10"></div>
+                </section>
+
+            </div>
+        </div>
+
+        <!-- ======================================================= -->
+        <!-- VIEW 2: REPOSITORY DETAIL PAGE (LIKE HF MODEL/DATA PAGE)-->
+        <!-- ======================================================= -->
+        <div id="view-repo" class="hidden flex-col gap-6 w-full">
+            <!-- Breadcrumb & Repo Header -->
+            <div class="brutal-box bg-white p-5">
+                <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 border-b-2 border-gray-200 pb-4">
+                    <div>
+                        <button onclick="navigateTo('hub')" class="text-xs font-mono font-bold text-gray-500 hover:text-brand-orange mb-2 inline-flex items-center gap-1">
+                            <i class="fa-solid fa-arrow-left"></i> Back to Hub
+                        </button>
+                        <div class="flex items-center gap-2 flex-wrap">
+                            <span id="repo-type-badge" class="text-[10px] font-mono font-bold uppercase px-2 py-0.5 border-2 border-brand-black bg-brand-yellow">MODEL</span>
+                            <button id="repo-org-link" class="font-bold text-lg sm:text-xl text-gray-600 hover:text-brand-blue hover:underline"></button>
+                            <span class="text-gray-400 font-bold text-xl">/</span>
+                            <h1 id="repo-name-title" class="font-black text-lg sm:text-2xl text-brand-black tracking-tight"></h1>
+                        </div>
+                    </div>
+
+                    <!-- Action Buttons -->
+                    <div class="flex items-center gap-2 flex-wrap">
+                        <button id="repo-like-btn" onclick="toggleCurrentRepoLike()" class="brutal-btn-secondary px-3 py-1.5 text-xs flex items-center gap-1.5">
+                            <i class="fa-regular fa-heart"></i> <span id="repo-like-count">0</span>
+                        </button>
+                        <button onclick="copyRepoCLI()" class="brutal-btn-secondary px-3 py-1.5 text-xs flex items-center gap-1.5">
+                            <i class="fa-solid fa-terminal"></i> Copy Git Clone
+                        </button>
+                        <button id="repo-sync-gh-btn" onclick="syncLiveGitHubMeta()" class="brutal-btn-secondary px-3 py-1.5 text-xs flex items-center gap-1.5">
+                            <i class="fa-solid fa-arrows-rotate"></i> Sync Live GH
+                        </button>
+                        <a id="repo-github-link" href="https://github.com" target="_blank" rel="noopener noreferrer" class="brutal-btn-secondary !bg-brand-black !text-white hover:!bg-brand-blue px-3 py-1.5 text-xs flex items-center gap-1.5">
+                            <i class="fa-brands fa-github"></i> GitHub <i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i>
+                        </a>
+                        <button onclick="downloadCurrentRepoBundle()" class="brutal-btn px-4 py-1.5 text-xs flex items-center gap-1.5">
+                            <i class="fa-solid fa-download"></i> Downlink Package
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Tags Bar -->
+                <div id="repo-tags-bar" class="flex flex-wrap items-center gap-2 pt-3 font-mono text-[11px] font-bold"></div>
+
+                <!-- Repo Sub-Navigation Tabs -->
+                <div class="flex gap-2 mt-5 border-b-2 border-brand-black -mx-5 px-5 bg-brand-bg">
+                    <button onclick="switchRepoSubTab('card')" id="rtab-card" class="repo-tab active"><i class="fa-solid fa-file-lines mr-1.5"></i>Manifest Card</button>
+                    <button onclick="switchRepoSubTab('files')" id="rtab-files" class="repo-tab"><i class="fa-solid fa-folder-open mr-1.5"></i>Files & Versions <span id="rtab-files-count" class="ml-1 bg-gray-200 px-1.5 py-0.5 text-[10px]">0</span></button>
+                    <button onclick="switchRepoSubTab('community')" id="rtab-community" class="repo-tab"><i class="fa-solid fa-comments mr-1.5"></i>Community <span id="rtab-comm-count" class="ml-1 bg-gray-200 px-1.5 py-0.5 text-[10px]">0</span></button>
+                </div>
+            </div>
+
+            <!-- SUB-TAB 1: MANIFEST CARD + LIVE INFERENCE WIDGET -->
+            <div id="repo-panel-card" class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <div class="lg:col-span-2 brutal-box bg-white p-6">
+                    <div class="flex items-center justify-between border-b-2 border-brand-black pb-2 mb-4">
+                        <span class="font-mono text-xs font-bold uppercase text-brand-blue"><i class="fa-solid fa-book-open mr-1"></i> MANIFEST.md</span>
+                        <span class="font-mono text-[10px] text-gray-400">VERIFIED ORBITAL PAYLOAD</span>
+                    </div>
+                    <div id="repo-manifest-content" class="prose max-w-none font-sans text-sm leading-relaxed space-y-4"></div>
+
+                    <!-- SDK Quickstart Snippet -->
+                    <div class="mt-8 border-2 border-brand-black bg-brand-black text-white p-4">
+                        <div class="flex justify-between items-center mb-2 border-b border-gray-700 pb-2">
+                            <span class="font-mono text-xs font-bold text-brand-yellow uppercase">// Use in Earth or Orbital Python SDK</span>
+                            <button onclick="copySDKSnippet()" class="text-[10px] font-mono bg-white/10 hover:bg-brand-orange px-2 py-0.5 uppercase">Copy Code</button>
+                        </div>
+                        <pre id="repo-sdk-code" class="font-mono text-xs text-green-300 overflow-x-auto whitespace-pre-wrap"></pre>
+                    </div>
+                </div>
+
+                <!-- Right 1/3: Hardware Specs + Live Orbital Inference Widget -->
+                <div class="flex flex-col gap-6">
+                    <div class="brutal-box bg-white p-5">
+                        <h3 class="font-black text-xs uppercase tracking-wider border-b-2 border-brand-black pb-2 mb-3">Orbital Hardware Specs</h3>
+                        <div id="repo-specs-grid" class="grid grid-cols-2 gap-3 font-mono text-xs"></div>
+                    </div>
+
+                    <div class="brutal-box bg-brand-bg p-5 flex flex-col gap-3">
+                        <div class="flex items-center justify-between">
+                            <h3 class="font-black text-xs uppercase tracking-wider flex items-center gap-1.5">
+                                <i class="fa-solid fa-bolt text-brand-orange"></i> Hosted Orbital Inference
+                            </h3>
+                            <span class="text-[10px] font-mono bg-green-100 text-green-800 border border-green-800 px-1.5 py-0.5 font-bold">LEO-NODE-04</span>
+                        </div>
+                        <p class="text-[11px] font-mono text-gray-600">Test this payload in real-time using live cosmic radiation entropy as the inference seed.</p>
+                        <textarea id="inference-input" rows="3" class="w-full border-2 border-brand-black bg-white p-2.5 font-mono text-xs outline-none focus:border-brand-orange" placeholder="Enter prompt, telemetry query, or consciousness seed..."></textarea>
+                        <button onclick="runHostedInference()" id="btn-run-inference" class="brutal-btn py-2 text-xs w-full flex items-center justify-center gap-2">
+                            <i class="fa-solid fa-play"></i> Compute in Orbit
+                        </button>
+                        <div id="inference-output" class="hidden bg-brand-black text-white border-2 border-brand-black p-3 font-mono text-[11px] space-y-2"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SUB-TAB 2: FILES & VERSIONS -->
+            <div id="repo-panel-files" class="hidden grid-cols-1 lg:grid-cols-3 gap-6">
+                <div class="brutal-box bg-white p-4">
+                    <div class="flex justify-between items-center border-b-2 border-brand-black pb-2 mb-3">
+                        <span class="font-mono text-xs font-bold uppercase">Repository Tree (main)</span>
+                        <span class="text-[10px] font-mono text-gray-400">SHA: 8f92a1c</span>
+                    </div>
+                    <div id="repo-files-list" class="divide-y divide-gray-200 font-mono text-xs"></div>
+                </div>
+
+                <div class="lg:col-span-2 brutal-box bg-white flex flex-col">
+                    <div class="bg-brand-black text-white px-4 py-2.5 flex justify-between items-center font-mono text-xs">
+                        <span id="file-viewer-name" class="font-bold text-brand-yellow">Select a file to inspect</span>
+                        <button id="file-viewer-download" onclick="downloadInspectedFile()" class="bg-brand-orange text-white px-2.5 py-1 text-[10px] font-bold uppercase hover:bg-white hover:text-brand-black transition-colors">
+                            <i class="fa-solid fa-download mr-1"></i> Download Raw
+                        </button>
+                    </div>
+                    <pre id="file-viewer-content" class="p-4 font-mono text-xs bg-gray-50 text-brand-black overflow-x-auto flex-1 min-h-[300px] whitespace-pre-wrap"></pre>
+                </div>
+            </div>
+
+            <!-- SUB-TAB 3: COMMUNITY DISCUSSIONS -->
+            <div id="repo-panel-community" class="hidden flex-col gap-6 max-w-4xl">
+                <div class="brutal-box bg-white p-5">
+                    <h3 class="font-black text-xs uppercase tracking-wider mb-3">Open New Discussion / Telemetry Report</h3>
+                    <div class="flex flex-col gap-3">
+                        <input type="text" id="comm-author" class="border-2 border-brand-black p-2 font-mono text-xs font-bold w-full sm:w-64 outline-none focus:border-brand-orange" placeholder="Callsign (e.g. commander-01)" value="orbital-dev">
+                        <textarea id="comm-text" rows="3" class="border-2 border-brand-black p-2.5 font-mono text-xs w-full outline-none focus:border-brand-orange" placeholder="Share benchmark results, SEU radiation reports, or PR suggestions..."></textarea>
+                        <button onclick="postDiscussionComment()" class="brutal-btn px-4 py-2 text-xs self-start">Post Comment</button>
+                    </div>
+                </div>
+                <div id="repo-discussions-list" class="space-y-4"></div>
+            </div>
+        </div>
+
+        <!-- ======================================================= -->
+        <!-- VIEW 3: OPEN ENDURANCE LEADERBOARD                      -->
+        <!-- ======================================================= -->
+        <div id="view-leaderboard" class="hidden flex-col gap-6 w-full">
+            <div class="brutal-box bg-brand-black text-white p-6 flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+                <div>
+                    <div class="text-[10px] font-mono font-bold bg-brand-yellow text-brand-black inline-block px-2 py-0.5 mb-2">BENCHMARK_V4.2</div>
+                    <h1 class="text-2xl sm:text-3xl font-black uppercase tracking-tight">Open Orbital Endurance Leaderboard</h1>
+                    <p class="text-xs font-mono text-gray-300 mt-1">Ranking quantized AI payloads by radiation tolerance, power efficiency (TFLOPS/W), and SEU recovery in LEO/Deep Space.</p>
+                </div>
+                <button onclick="navigateTo('launchpad')" class="brutal-btn px-4 py-2 text-xs flex-shrink-0">Submit Model for Eval</button>
+            </div>
+
+            <div class="brutal-box bg-white overflow-x-auto">
+                <table class="w-full text-left border-collapse">
+                    <thead>
+                        <tr class="bg-brand-bg border-b-2 border-brand-black font-mono text-xs uppercase">
+                            <th class="p-3.5 font-black">Rank</th>
+                            <th class="p-3.5 font-black">Payload / Org</th>
+                            <th class="p-3.5 font-black cursor-pointer hover:text-brand-orange" onclick="sortLeaderboard('radScore')">Rad-Score <i class="fa-solid fa-sort ml-1"></i></th>
+                            <th class="p-3.5 font-black cursor-pointer hover:text-brand-orange" onclick="sortLeaderboard('efficiency')">TFLOPS / Watt <i class="fa-solid fa-sort ml-1"></i></th>
+                            <th class="p-3.5 font-black cursor-pointer hover:text-brand-orange" onclick="sortLeaderboard('ramMb')">Onboard RAM <i class="fa-solid fa-sort ml-1"></i></th>
+                            <th class="p-3.5 font-black">Orbit Regime</th>
+                            <th class="p-3.5 font-black text-right">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="leaderboard-tbody" class="divide-y-2 divide-gray-200 font-mono text-xs font-bold"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- ======================================================= -->
+        <!-- VIEW 4: ASTRO-PAPERS HUB                                -->
+        <!-- ======================================================= -->
+        <div id="view-papers" class="hidden flex-col gap-6 w-full">
+            <div class="brutal-box bg-brand-blue text-white p-6">
+                <div class="text-[10px] font-mono font-bold bg-brand-yellow text-brand-black inline-block px-2 py-0.5 mb-2">ARXIV_ORBIT_SYNC</div>
+                <h1 class="text-2xl sm:text-3xl font-black uppercase tracking-tight">Daily Astro-AI Papers</h1>
+                <p class="text-xs font-mono text-blue-100 mt-1">Peer-reviewed research bridging astrophysics, fault-tolerant deep learning, and cosmic consciousness expansion.</p>
+            </div>
+
+            <div id="papers-full-list" class="grid grid-cols-1 md:grid-cols-2 gap-6"></div>
+        </div>
+
+        <!-- ======================================================= -->
+        <!-- VIEW 5: ORGANIZATIONS DIRECTORY                         -->
+        <!-- ======================================================= -->
+        <div id="view-orgs" class="hidden flex-col gap-6 w-full">
+            <div class="brutal-box bg-white p-6 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+                <div>
+                    <h1 class="text-2xl sm:text-3xl font-black uppercase tracking-tight">Orbital Organizations</h1>
+                    <p class="text-xs font-mono text-gray-600 mt-1">Space agencies, commercial aerospace labs, and open-source satellite hacker collectives.</p>
+                </div>
+            </div>
+
+            <div id="orgs-full-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+        </div>
+
+        <!-- ======================================================= -->
+        <!-- VIEW 6: ORBITAL LAUNCHPAD (REAL UPLOAD + 3D TELEMETRY)  -->
+        <!-- ======================================================= -->
+        <div id="view-launchpad" class="hidden flex-col lg:flex-row gap-6 w-full">
+
+            <!-- Left: Multi-Payload Sequencer & File Upload -->
+            <div class="flex-1 brutal-box flex flex-col bg-white">
+                <div class="p-4 border-b-2 border-brand-black bg-brand-yellow flex justify-between items-center">
+                    <h2 class="font-black text-base uppercase flex items-center gap-2">
+                        <i class="fa-solid fa-rocket"></i> Orbital Launchpad // New Repository
+                    </h2>
+                    <span class="text-[10px] font-mono font-bold bg-brand-black text-white px-2 py-0.5">S-BAND UPLINK READY</span>
+                </div>
+
+                <div class="p-6 flex-1 flex flex-col gap-4">
+                    <!-- Payload Type Selector -->
+                    <div>
+                        <label class="block text-[10px] font-black text-gray-500 uppercase font-mono mb-1.5">1. Select Repository Type</label>
+                        <div class="grid grid-cols-3 gap-3">
+                            <button type="button" onclick="selectLaunchType('model')" id="ltype-model" class="border-2 border-brand-black p-2.5 flex flex-col items-center gap-1 bg-brand-orange text-white font-black shadow-[2px_2px_0_#0F172A]">
+                                <i class="fa-solid fa-brain"></i><span class="text-[10px] uppercase">AI Model</span>
+                            </button>
+                            <button type="button" onclick="selectLaunchType('dataset')" id="ltype-dataset" class="border-2 border-brand-black p-2.5 flex flex-col items-center gap-1 bg-white text-brand-black font-black hover:bg-brand-bg">
+                                <i class="fa-solid fa-database"></i><span class="text-[10px] uppercase">Dataset</span>
+                            </button>
+                            <button type="button" onclick="selectLaunchType('space')" id="ltype-space" class="border-2 border-brand-black p-2.5 flex flex-col items-center gap-1 bg-white text-brand-black font-black hover:bg-brand-bg">
+                                <i class="fa-solid fa-microchip"></i><span class="text-[10px] uppercase">App Space</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Repo Metadata -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-[10px] font-black text-gray-500 uppercase font-mono mb-1">Organization / Owner</label>
+                            <input type="text" id="lp-org" value="Open Space Community" class="w-full border-2 border-brand-black p-2 font-mono text-xs font-bold outline-none focus:border-brand-orange">
+                        </div>
+                        <div>
+                            <label class="block text-[10px] font-black text-gray-500 uppercase font-mono mb-1">Repository Name *</label>
+                            <input type="text" id="lp-name" class="w-full border-2 border-brand-black p-2 font-mono text-xs font-bold outline-none focus:border-brand-orange" placeholder="e.g. sutra-rad-llama-v4">
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                        <div>
+                            <label class="block text-[10px] font-black text-gray-500 uppercase font-mono mb-1">Space Task</label>
+                            <select id="lp-task" class="w-full border-2 border-brand-black p-2 font-mono text-xs font-bold bg-white outline-none">
+                                <option value="Cosmic Vision">Cosmic Vision</option>
+                                <option value="Flight SW & Robotics">Flight SW & Robotics</option>
+                                <option value="Astro-RL & Orbits">Astro-RL & Orbits</option>
+                                <option value="Deep Space Audio & SDR">Deep Space Audio & SDR</option>
+                                <option value="Space Datasets">Space Datasets</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-[10px] font-black text-gray-500 uppercase font-mono mb-1">Target Orbit</label>
+                            <select id="lp-orbit" class="w-full border-2 border-brand-black p-2 font-mono text-xs font-bold bg-white outline-none">
+                                <option value="LEO">LEO (550km)</option>
+                                <option value="Deep Space">Deep Space / Probe</option>
+                                <option value="Ground-to-Orbit">Ground-to-Orbit</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-[10px] font-black text-gray-500 uppercase font-mono mb-1">Framework</label>
+                            <select id="lp-lib" class="w-full border-2 border-brand-black p-2 font-mono text-xs font-bold bg-white outline-none">
+                                <option value="PyTorch">PyTorch</option>
+                                <option value="Python">Python</option>
+                                <option value="C++ / Flight">C++ / Flight</option>
+                                <option value="JavaScript / Web">JavaScript / Web</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Real GitHub Import & Local File Upload Bar -->
+                    <div class="border-2 border-brand-black bg-brand-bg p-3 flex flex-col sm:flex-row gap-3 items-stretch sm:items-center justify-between">
+                        <div class="flex items-center gap-2 flex-1">
+                            <i class="fa-brands fa-github text-lg"></i>
+                            <input type="text" id="lp-github-input" placeholder="owner/repo (e.g. nasa/fprime)" class="flex-1 border-2 border-brand-black bg-white px-2 py-1 font-mono text-[11px] outline-none">
+                            <button type="button" onclick="fetchFromGitHub()" class="brutal-btn-secondary px-2.5 py-1 text-[10px]">Fetch</button>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <label class="brutal-btn-secondary px-2.5 py-1 text-[10px] flex items-center gap-1.5 cursor-pointer">
+                                <i class="fa-solid fa-file-arrow-up"></i> Upload Local File
+                                <input type="file" id="lp-file-input" class="hidden" onchange="handleLocalFileUpload(event)">
+                            </label>
+                        </div>
+                    </div>
+                    <div id="lp-uploaded-files-badge" class="hidden text-[11px] font-mono font-bold text-brand-blue bg-blue-50 border border-brand-blue px-3 py-1.5 flex justify-between items-center">
+                        <span id="lp-file-status-text"></span>
+                        <button onclick="clearLocalUpload()" class="text-brand-orange hover:underline text-[10px]">Remove</button>
+                    </div>
+
+                    <!-- Manifest / Code Editor -->
+                    <div class="flex-1 flex flex-col border-2 border-brand-black min-h-[160px]">
+                        <div class="bg-brand-black text-white px-3 py-1.5 font-mono text-[10px] font-bold flex justify-between items-center">
+                            <span>// MANIFEST.md & PAYLOAD SOURCE</span>
+                            <button type="button" onclick="loadSampleTemplate()" class="text-brand-yellow hover:underline">Load Template</button>
+                        </div>
+                        <textarea id="lp-content" class="w-full flex-1 p-3 text-xs font-mono text-brand-black outline-none resize-none" placeholder="# Payload Manifest&#10;Describe your orbital model, dataset, or consciousness seed..."></textarea>
+                    </div>
+
+                    <!-- Execute Uplink Button -->
+                    <button id="btn-deploy" onclick="startOrbitalUplink()" class="brutal-btn w-full py-3.5 text-sm flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-satellite-dish"></i> Execute S-Band Uplink (Publish to Hub)
+                    </button>
+
+                    <!-- Live Console -->
+                    <div id="execution-console" class="hidden bg-brand-black text-white border-2 border-brand-black p-3 font-mono text-[11px] h-28 overflow-y-auto"></div>
+                </div>
+            </div>
+
+            <!-- Right: 3D Blueprint Telemetry & Window Control -->
+            <div class="w-full lg:w-[440px] flex flex-col gap-4">
+                <div class="brutal-box flex flex-col bg-white">
+                    <div class="px-3 py-2 flex justify-between items-center border-b-2 border-brand-black bg-brand-blue text-white">
+                        <span class="text-[10px] font-black uppercase font-mono"><i class="fa-solid fa-globe mr-1"></i> Live 3D Telemetry (Drag to Rotate)</span>
+                        <div id="aos-indicator" class="text-[10px] font-mono font-bold bg-gray-300 text-gray-700 px-1.5 py-0.5 border border-brand-black">LOS_WAIT</div>
+                    </div>
+
+                    <div id="canvas-container">
+                        <div class="scanline"></div>
+                    </div>
+
+                    <div class="border-t-2 border-brand-black bg-white grid grid-cols-2 divide-x-2 divide-y-2 divide-brand-black font-mono text-[10px] font-bold">
+                        <div class="p-2.5"><span class="block text-gray-400">SUB-SAT COORD</span><span id="tel-coords" class="text-brand-blue text-xs">00.0° / 00.0°</span></div>
+                        <div class="p-2.5"><span class="block text-gray-400">ALTITUDE</span><span class="text-brand-black text-xs">550.4 KM LEO</span></div>
+                        <div class="p-2.5"><span class="block text-gray-400">COSMIC RAD FLUX</span><span id="tel-rad" class="text-brand-orange text-xs">1.24 µSv/h</span></div>
+                        <div class="p-2.5 flex items-center justify-between">
+                            <div><span class="block text-gray-400">ORBIT LOCK</span><span class="text-brand-black text-xs">7.66 KM/S</span></div>
+                            <button onclick="forceAOSWindow()" title="Fast-forward satellite to Ground Station" class="brutal-btn-secondary px-2 py-1 text-[9px]">Align AOS</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Transfer Progress Box -->
+                <div class="brutal-box p-4 bg-brand-black text-white">
+                    <div class="flex justify-between items-end mb-2">
+                        <span id="uplink-status-text" class="text-[10px] font-mono font-bold text-gray-300 uppercase">SYS_IDLE // READY FOR UPLINK</span>
+                        <span id="uplink-percentage" class="font-mono font-bold text-sm text-brand-yellow">00%</span>
+                    </div>
+                    <div class="w-full bg-white/20 h-3.5 border border-white relative overflow-hidden">
+                        <div id="uplink-progress-bar" class="bg-brand-orange h-full w-0 transition-all duration-150"></div>
+                    </div>
+                    <p class="text-[10px] font-mono text-gray-400 mt-2">Tip: Click <strong class="text-brand-yellow">Align AOS</strong> above to immediately lock satellite line-of-sight if you don't want to wait for orbital rotation.</p>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="border-t-2 border-brand-black bg-brand-black text-white mt-auto">
+        <div class="max-w-[1500px] mx-auto px-4 py-5 flex flex-col sm:flex-row justify-between items-center gap-3 text-xs font-mono font-bold">
+            <div class="flex items-center gap-2">
+                <div class="w-3.5 h-3.5 bg-brand-orange"></div>
+                <span>ORBITFACE © 2026 // MAXIMIZE THE LIGHT CONE OF CONSCIOUSNESS</span>
+            </div>
+            <div class="flex gap-5 text-gray-300">
+                <button onclick="resetDemoDatabase()" class="hover:text-brand-yellow underline">Reset Local DB</button>
+                <button onclick="navigateTo('papers')" class="hover:text-brand-yellow">Astro-Papers</button>
+                <button onclick="navigateTo('leaderboard')" class="hover:text-brand-yellow">Leaderboard</button>
+            </div>
+        </div>
+    </footer>
+
+    <!-- ================= APPLICATION LOGIC ================= -->
+    <script>
+        // ============================================================
+        // 1. REAL-WORLD CURATED DATABASE (20 VERIFIED SPACE AI REPOS)
+        // ============================================================
+        const STORAGE_KEY = 'orbitface_db_v11_real';
+
+        const DEFAULT_DB = {
+            orgs: [
+                { id: 'NASA / JPL', name: 'NASA / JPL', badge: 'N', bg: 'bg-brand-blue text-white', desc: 'Official NASA & Jet Propulsion Laboratory open-source flight software, ISS robots, and Mars rovers.', location: 'Pasadena / ISS / Mars', url: 'https://github.com/nasa' },
+                { id: 'NASA-IMPACT', name: 'NASA-IMPACT', badge: 'I', bg: 'bg-brand-orange text-white', desc: 'NASA Interagency Implementation and Advanced Concepts Team building Earth Science AI Foundation Models.', location: 'Huntsville, AL / LEO', url: 'https://github.com/NASA-IMPACT' },
+                { id: 'ESA Φ-lab', name: 'ESA Φ-lab', badge: 'E', bg: 'bg-white text-brand-blue', desc: 'European Space Agency Φ-lab pioneering on-board satellite edge AI, Φ-Sat, and interplanetary trajectory tools.', location: 'Frascati, Italy / GEO', url: 'https://github.com/ESA-PhiLab' },
+                { id: 'SpaceX', name: 'SpaceX', badge: 'X', bg: 'bg-brand-black text-white', desc: 'Starlink LEO broadband constellation & reusable orbital launch infrastructure expanding the light cone.', location: 'Starbase / LEO Shells', url: 'https://www.spacex.com/' },
+                { id: 'Clay Foundation', name: 'Clay Foundation', badge: 'C', bg: 'bg-brand-yellow text-brand-black', desc: 'Open-source AI foundation model and interface built specifically for Earth observation.', location: 'Global / Sentinel & Landsat', url: 'https://github.com/Clay-foundation' },
+                { id: 'AllenAI', name: 'AllenAI', badge: 'A', bg: 'bg-emerald-600 text-white', desc: 'Allen Institute for AI building SatlasPretrain large-scale remote sensing foundation models.', location: 'Seattle, WA', url: 'https://github.com/allenai' },
+                { id: 'Microsoft', name: 'Microsoft', badge: 'M', bg: 'bg-sky-600 text-white', desc: 'Creators of TorchGeo, the standard PyTorch ecosystem for satellite imagery and geospatial ML.', location: 'Redmond, WA', url: 'https://github.com/microsoft/torchgeo' },
+                { id: 'SpaceML', name: 'SpaceML', badge: 'S', bg: 'bg-purple-700 text-white', desc: 'Open-source machine learning accelerator for NASA/ESA heliophysics and thermospheric drag modeling.', location: 'FDL / Global', url: 'https://github.com/spaceml-org' },
+                { id: 'UC Berkeley SETI', name: 'UC Berkeley SETI', badge: 'T', bg: 'bg-brand-orange text-white', desc: 'Breakthrough Listen open-source radio telescope data pipelines searching for technosignatures.', location: 'Berkeley, CA / Deep Space', url: 'https://github.com/UCBerkeleySETI' },
+                { id: 'Open Space Community', name: 'Open Space Community', badge: 'O', bg: 'bg-brand-yellow text-brand-black', desc: 'Independent aerospace hackers, SDR ground station builders, and open astrodynamics labs.', location: 'Decentralized / Earth', url: 'https://github.com/opengeos' }
+            ],
+            papers: [
+                {
+                    id: 'p1',
+                    arxiv: 'arXiv:2412.02732',
+                    url: 'https://arxiv.org/abs/2412.02732',
+                    title: 'Prithvi-EO-2.0: A Versatile Multi-Temporal Foundation Model for Earth Observation Applications',
+                    authors: 'NASA-IMPACT, IBM Research, Jülich Supercomputing Centre',
+                    date: 'Dec 2024 / Updated 2026',
+                    upvotes: 642,
+                    upvoted: false,
+                    abstract: 'Trained on 4.2M global time-series samples from NASA Harmonized Landsat and Sentinel-2 data, Prithvi-EO-2.0 (300M & 600M) introduces temporal and geolocation embeddings for flood mapping, wildfire scars, and global crop segmentation.',
+                    linkedRepoId: 'repo-1'
+                },
+                {
+                    id: 'p2',
+                    arxiv: 'Clay Model Paper',
+                    url: 'https://clay-foundation.github.io/model/',
+                    title: 'The Clay Foundation Model: An Open-Source Masked Autoencoder & Interface for Earth',
+                    authors: 'Clay Foundation Open Research Collective',
+                    date: 'Open Release',
+                    upvotes: 518,
+                    upvoted: false,
+                    abstract: 'An Apache-2.0 foundation model capable of ingesting multi-sensor satellite imagery at arbitrary resolutions and wavelengths to generate universal Earth embeddings.',
+                    linkedRepoId: 'repo-2'
+                },
+                {
+                    id: 'p3',
+                    arxiv: 'Scientific Reports / ESA',
+                    url: 'https://github.com/ESA-PhiLab/pynas',
+                    title: 'PyNAS: Evolutionary Neural Architecture Search for On-Board Satellite Edge AI',
+                    authors: 'ESA Φ-lab Edge AI Group',
+                    date: 'ESA Φ-lab',
+                    upvotes: 412,
+                    upvoted: false,
+                    abstract: 'Automatically discovers ultra-compact neural network architectures optimized for power-constrained, radiation-tolerant hardware deployed directly on Earth Observation CubeSats.',
+                    linkedRepoId: 'repo-6'
+                },
+                {
+                    id: 'p4',
+                    arxiv: 'SpaceML / FDL',
+                    url: 'https://github.com/spaceml-org/karman',
+                    title: 'Karman: Data-Driven Thermospheric Density Forecasting for LEO Satellite Drag',
+                    authors: 'SpaceML & NASA Frontier Development Lab',
+                    date: 'SpaceML',
+                    upvotes: 356,
+                    upvoted: false,
+                    abstract: 'Combines solar irradiance proxies (F10.7) and geomagnetic indices with deep learning to forecast upper-atmosphere drag, preventing orbital decay and satellite collisions.',
+                    linkedRepoId: 'repo-7'
+                }
+            ],
+            repos: [
+                {
+                    id: 'repo-1',
+                    type: 'model',
+                    org: 'NASA-IMPACT',
+                    name: 'Prithvi-EO-2.0',
+                    githubRepo: 'NASA-IMPACT/Prithvi-EO-2.0',
+                    githubUrl: 'https://github.com/NASA-IMPACT/Prithvi-EO-2.0',
+                    installCmd: 'git clone https://github.com/NASA-IMPACT/Prithvi-EO-2.0.git',
+                    sdkSnippet: 'git clone https://github.com/NASA-IMPACT/Prithvi-EO-2.0.git\n# Pretrained weights on Hugging Face:\n# ibm-nasa-geospatial/Prithvi-EO-2.0-300M-TL\n# ibm-nasa-geospatial/Prithvi-EO-2.0-600M-TL',
+                    task: 'Cosmic Vision',
+                    orbit: 'LEO',
+                    library: 'PyTorch',
+                    radTol: '300M / 600M',
+                    radScore: 98,
+                    ram: '1.2 GB',
+                    ramMb: 1200,
+                    power: 'Cloud / Edge',
+                    efficiency: 14.8,
+                    uplinks: 18420,
+                    likes: 3500,
+                    liked: false,
+                    updated: 'Active on GitHub',
+                    timestamp: Date.now() - 3600000,
+                    manifest: `# NASA-IMPACT / Prithvi-EO-2.0\n\nNASA and IBM's flagship **Geospatial Foundation Model** trained on 4.2M global satellite time-series samples from Harmonized Landsat and Sentinel-2.\n\n### Why It's Awesome\n- Outperforms 6 other geospatial foundation models across flood mapping, wildfire burn scars, and landslide detection.\n- Supports temporal + geolocation embeddings so the AI knows *where* and *when* the satellite took the photo.`,
+                    files: [
+                        { name: 'MANIFEST.md', size: '1.8 KB', content: '# NASA-IMPACT/Prithvi-EO-2.0\nGitHub: https://github.com/NASA-IMPACT/Prithvi-EO-2.0\nFoundation model for Earth Observation.' },
+                        { name: 'quickstart.sh', size: '0.4 KB', content: 'git clone https://github.com/NASA-IMPACT/Prithvi-EO-2.0.git\ncd Prithvi-EO-2.0\npip install -r requirements.txt' }
+                    ],
+                    discussions: [{ author: 'geo-explorer', time: '2h ago', text: 'Fine-tuned the 300M-TL checkpoint on Sentinel-2 flood maps—insane zero-shot generalization!' }]
+                },
+                {
+                    id: 'repo-2',
+                    type: 'model',
+                    org: 'Clay Foundation',
+                    name: 'model',
+                    githubRepo: 'Clay-foundation/model',
+                    githubUrl: 'https://github.com/Clay-foundation/model',
+                    installCmd: 'pip install git+https://github.com/Clay-foundation/model.git',
+                    sdkSnippet: 'pip install git+https://github.com/Clay-foundation/model.git\n\nfrom claymodel.datamodule import ClayDataModule\n# Generate universal embeddings for any satellite tile on Earth',
+                    task: 'Cosmic Vision',
+                    orbit: 'LEO',
+                    library: 'PyTorch',
+                    radTol: 'Apache-2.0',
+                    radScore: 95,
+                    ram: '640 MB',
+                    ramMb: 640,
+                    power: 'GPU / Edge',
+                    efficiency: 13.6,
+                    uplinks: 14210,
+                    likes: 2890,
+                    liked: false,
+                    updated: 'Active on GitHub',
+                    timestamp: Date.now() - 7200000,
+                    manifest: `# Clay Foundation Model for Earth\n\nAn open-source AI foundation model and interface for Earth. Feed it any satellite imagery (Sentinel-2, Landsat, NAIP, SAR) and it outputs rich semantic embeddings.\n\n### Practical Uses\n- Search the entire planet by visual similarity ("find all solar farms or illegal mines like this patch").`,
+                    files: [
+                        { name: 'MANIFEST.md', size: '1.5 KB', content: '# Clay-foundation/model\nGitHub: https://github.com/Clay-foundation/model\nOpen-source Earth Foundation Model.' },
+                        { name: 'run_clay.py', size: '0.6 KB', content: '# Install: pip install git+https://github.com/Clay-foundation/model.git\nfrom claymodel.datamodule import ClayDataModule\nprint("Clay Earth Foundation Model Ready")' }
+                    ],
+                    discussions: []
+                },
+                {
+                    id: 'repo-3',
+                    type: 'model',
+                    org: 'Open Space Community',
+                    name: 'segment-geospatial (SamGeo)',
+                    githubRepo: 'opengeos/segment-geospatial',
+                    githubUrl: 'https://github.com/opengeos/segment-geospatial',
+                    installCmd: 'pip install segment-geospatial',
+                    sdkSnippet: 'pip install "segment-geospatial[all]"\n\nfrom samgeo import SamGeo\nsam = SamGeo(model_type="vit_h")\nsam.generate("satellite_tile.tif", output="masks.tif")',
+                    task: 'Cosmic Vision',
+                    orbit: 'Ground-to-Orbit',
+                    library: 'PyTorch',
+                    radTol: 'SAM 1/2/3',
+                    radScore: 92,
+                    ram: '1.8 GB',
+                    ramMb: 1800,
+                    power: 'Local GPU',
+                    efficiency: 12.1,
+                    uplinks: 22900,
+                    likes: 4120,
+                    liked: false,
+                    updated: 'Active on GitHub',
+                    timestamp: Date.now() - 10800000,
+                    manifest: `# SamGeo: Segment Anything for Satellite Imagery\n\nSuper fun & immediately practical! Bring Meta's **Segment Anything Model (SAM)** directly to satellite maps.\n\n### What You Can Do Right Now\n- Type a text prompt like \`"trees"\`, \`"ships"\`, or \`"rooftops"\` and watch AI automatically outline every matching object from orbital imagery and export GeoJSON.`,
+                    files: [
+                        { name: 'MANIFEST.md', size: '1.4 KB', content: '# opengeos/segment-geospatial\nGitHub: https://github.com/opengeos/segment-geospatial\nNASA-supported SAM package for satellite imagery.' },
+                        { name: 'segment_demo.py', size: '0.5 KB', content: 'from samgeo.text_sam import LangSAM\nsam = LangSAM()\nsam.predict("satellite.tif", text_prompt="solar panel", box_threshold=0.24)' }
+                    ],
+                    discussions: [{ author: 'map-hacker', time: '4h ago', text: 'Used text prompts to count ships in the Panama Canal in 10 lines of Python!' }]
+                },
+                {
+                    id: 'repo-4',
+                    type: 'model',
+                    org: 'AllenAI',
+                    name: 'satlas',
+                    githubRepo: 'allenai/satlas',
+                    githubUrl: 'https://github.com/allenai/satlas',
+                    installCmd: 'git clone https://github.com/allenai/satlas.git',
+                    sdkSnippet: 'git clone https://github.com/allenai/satlas.git\n# Explore global AI-generated maps of wind turbines, solar farms, and tree canopy:\n# https://satlas.allen.ai/',
+                    task: 'Cosmic Vision',
+                    orbit: 'LEO',
+                    library: 'PyTorch',
+                    radTol: 'Swin-T',
+                    radScore: 91,
+                    ram: '850 MB',
+                    ramMb: 850,
+                    power: 'Cloud / GPU',
+                    efficiency: 11.9,
+                    uplinks: 11340,
+                    likes: 1940,
+                    liked: false,
+                    updated: 'Active on GitHub',
+                    timestamp: Date.now() - 14400000,
+                    manifest: `# AllenAI / Satlas & SatlasPretrain\n\nOpen AI-generated global geospatial data updated monthly from Sentinel-2 satellites, plus massive pre-trained Swin Transformer weights.\n\n### Highlights\n- Tracks global renewable energy infrastructure (wind turbines, solar farms), marine vessels, and deforestation.`,
+                    files: [
+                        { name: 'MANIFEST.md', size: '1.2 KB', content: '# allenai/satlas\nGitHub: https://github.com/allenai/satlas\nOpen AI-generated geospatial foundation models.' }
+                    ],
+                    discussions: []
+                },
+                {
+                    id: 'repo-5',
+                    type: 'model',
+                    org: 'Microsoft',
+                    name: 'torchgeo',
+                    githubRepo: 'microsoft/torchgeo',
+                    githubUrl: 'https://github.com/microsoft/torchgeo',
+                    installCmd: 'pip install torchgeo',
+                    sdkSnippet: 'pip install torchgeo\n\nfrom torchgeo.datasets import EuroSAT, Sentinel2\nfrom torchgeo.models import resnet50, ResNet50_Weights\nmodel = resnet50(weights=ResNet50_Weights.SENTINEL2_ALL_MOCO)',
+                    task: 'Cosmic Vision',
+                    orbit: 'LEO',
+                    library: 'PyTorch',
+                    radTol: 'Multi-Spectral',
+                    radScore: 94,
+                    ram: '420 MB',
+                    ramMb: 420,
+                    power: 'Edge / Cloud',
+                    efficiency: 13.2,
+                    uplinks: 31200,
+                    likes: 3820,
+                    liked: false,
+                    updated: 'Active on GitHub',
+                    timestamp: Date.now() - 18000000,
+                    manifest: `# Microsoft / TorchGeo\n\nThe **torchvision of Satellite AI**. Provides standardized PyTorch datasets, geospatial samplers, and pre-trained multi-spectral satellite models (Landsat, Sentinel-2, EuroSAT, SpaceNet) out of the box.`,
+                    files: [
+                        { name: 'MANIFEST.md', size: '1.3 KB', content: '# microsoft/torchgeo\nGitHub: https://github.com/microsoft/torchgeo\nPyTorch domain library for satellite imagery.' }
+                    ],
+                    discussions: []
+                },
+                {
+                    id: 'repo-6',
+                    type: 'model',
+                    org: 'ESA Φ-lab',
+                    name: 'pynas',
+                    githubRepo: 'ESA-PhiLab/pynas',
+                    githubUrl: 'https://github.com/ESA-PhiLab/pynas',
+                    installCmd: 'git clone https://github.com/ESA-PhiLab/pynas.git',
+                    sdkSnippet: 'git clone https://github.com/ESA-PhiLab/pynas.git\n# Evolutionary Neural Architecture Search for tiny on-board satellite AI accelerators',
+                    task: 'Cosmic Vision',
+                    orbit: 'LEO',
+                    library: 'Python',
+                    radTol: 'Edge-NAS',
+                    radScore: 97,
+                    ram: '16 MB',
+                    ramMb: 16,
+                    power: '1.5 W (VPU)',
+                    efficiency: 16.4,
+                    uplinks: 6450,
+                    likes: 1120,
+                    liked: false,
+                    updated: 'Active on GitHub',
+                    timestamp: Date.now() - 21600000,
+                    manifest: `# ESA Φ-lab / PyNAS (On-Board Satellite Edge AI)\n\nBuilt by the European Space Agency's Φ-lab (the team behind **Φ-Sat**, the first AI satellites in orbit). PyNAS uses evolutionary algorithms to automatically shrink deep learning models so they can run *directly on satellites* without frying the power budget.`,
+                    files: [
+                        { name: 'MANIFEST.md', size: '1.4 KB', content: '# ESA-PhiLab/pynas\nGitHub: https://github.com/ESA-PhiLab/pynas\nEvolutionary framework for on-board satellite edge AI.' }
+                    ],
+                    discussions: []
+                },
+                {
+                    id: 'repo-7',
+                    type: 'model',
+                    org: 'SpaceML',
+                    name: 'karman',
+                    githubRepo: 'spaceml-org/karman',
+                    githubUrl: 'https://github.com/spaceml-org/karman',
+                    installCmd: 'git clone https://github.com/spaceml-org/karman.git',
+                    sdkSnippet: 'git clone https://github.com/spaceml-org/karman.git\n# Predict LEO atmospheric drag using solar irradiance & NASA OMNIWeb geomagnetic data',
+                    task: 'Astro-RL & Orbits',
+                    orbit: 'LEO',
+                    library: 'PyTorch',
+                    radTol: 'Space Weather',
+                    radScore: 93,
+                    ram: '128 MB',
+                    ramMb: 128,
+                    power: 'Low Power',
+                    efficiency: 12.9,
+                    uplinks: 4890,
+                    likes: 940,
+                    liked: false,
+                    updated: 'Active on GitHub',
+                    timestamp: Date.now() - 25200000,
+                    manifest: `# SpaceML / Karman (Thermospheric Density AI)\n\nWhen solar storms hit Earth, the upper atmosphere expands and drags LEO satellites out of orbit (remember the 2022 Starlink loss!). **Karman** is an open-source ML framework that forecasts thermospheric density using live solar & geomagnetic data.`,
+                    files: [
+                        { name: 'MANIFEST.md', size: '1.3 KB', content: '# spaceml-org/karman\nGitHub: https://github.com/spaceml-org/karman\nData-driven thermospheric density modeling.' }
+                    ],
+                    discussions: []
+                },
+                {
+                    id: 'repo-8',
+                    type: 'model',
+                    org: 'Open Space Community',
+                    name: 'eo-learn',
+                    githubRepo: 'sentinel-hub/eo-learn',
+                    githubUrl: 'https://github.com/sentinel-hub/eo-learn',
+                    installCmd: 'pip install eo-learn',
+                    sdkSnippet: 'pip install eo-learn\n\nfrom eolearn.core import EOPatch, EOWorkflow\n# Build modular satellite imagery ML pipelines in Python',
+                    task: 'Cosmic Vision',
+                    orbit: 'LEO',
+                    library: 'Python',
+                    radTol: 'Sentinel-2',
+                    radScore: 86,
+                    ram: '256 MB',
+                    ramMb: 256,
+                    power: 'Standard',
+                    efficiency: 10.4,
+                    uplinks: 9810,
+                    likes: 1650,
+                    liked: false,
+                    updated: 'Active on GitHub',
+                    timestamp: Date.now() - 28800000,
+                    manifest: `# Sentinel Hub / eo-learn\n\nMakes satellite remote sensing accessible to every ML engineer. Turns raw multi-temporal Sentinel-2 satellite bands into clean NumPy arrays ready for PyTorch, scikit-learn, or LightGBM.`,
+                    files: [
+                        { name: 'MANIFEST.md', size: '1.2 KB', content: '# sentinel-hub/eo-learn\nGitHub: https://github.com/sentinel-hub/eo-learn\nEarth observation processing framework for ML.' }
+                    ],
+                    discussions: []
+                },
+                {
+                    id: 'repo-9',
+                    type: 'space',
+                    org: 'NASA / JPL',
+                    name: 'fprime (Mars Helicopter Flight SW)',
+                    githubRepo: 'nasa/fprime',
+                    githubUrl: 'https://github.com/nasa/fprime',
+                    installCmd: 'pip install fprime-tools',
+                    sdkSnippet: 'pip install fprime-tools\ngit clone https://github.com/nasa/fprime.git\n# The actual open-source flight software that flew on NASA Ingenuity Mars Helicopter!',
+                    task: 'Flight SW & Robotics',
+                    orbit: 'Deep Space',
+                    library: 'C++ / Flight',
+                    radTol: '100 kRad Flight',
+                    radScore: 100,
+                    ram: '4.0 MB',
+                    ramMb: 4.0,
+                    power: '50 mW',
+                    efficiency: 19.5,
+                    uplinks: 42100,
+                    likes: 9800,
+                    liked: false,
+                    updated: 'Active on GitHub',
+                    timestamp: Date.now() - 32400000,
+                    manifest: `# NASA JPL / F Prime (F´) Flight Software\n\n**Literally flew on Mars!** F Prime is NASA JPL's open-source C++ flight software framework that powered the **Ingenuity Mars Helicopter** and dozens of CubeSats.\n\n### Why It Matters for OrbitFace\n- This is the exact software layer you use when you want to deploy an AI payload onto a real CubeSat!`,
+                    files: [
+                        { name: 'MANIFEST.md', size: '1.6 KB', content: '# nasa/fprime\nGitHub: https://github.com/nasa/fprime\nFlight-proven on Ingenuity Mars Helicopter & CubeSats.' }
+                    ],
+                    discussions: [{ author: 'cubesat-builder', time: '1d ago', text: 'Running F Prime on a Raspberry Pi Zero to test our 3U CubeSat AI telemetry loop!' }]
+                },
+                {
+                    id: 'repo-10',
+                    type: 'space',
+                    org: 'NASA / JPL',
+                    name: 'cFS (Core Flight System)',
+                    githubRepo: 'nasa/cfs',
+                    githubUrl: 'https://github.com/nasa/cfs',
+                    installCmd: 'git clone --recursive https://github.com/nasa/cfs.git',
+                    sdkSnippet: 'git clone --recursive https://github.com/nasa/cfs.git\n# Mission-critical spacecraft OS used on Lunar Reconnaissance Orbiter & Artemis missions',
+                    task: 'Flight SW & Robotics',
+                    orbit: 'Deep Space',
+                    library: 'C++ / Flight',
+                    radTol: '100 kRad Flight',
+                    radScore: 99,
+                    ram: '3.2 MB',
+                    ramMb: 3.2,
+                    power: '40 mW',
+                    efficiency: 18.8,
+                    uplinks: 19200,
+                    likes: 3450,
+                    liked: false,
+                    updated: 'Active on GitHub',
+                    timestamp: Date.now() - 36000000,
+                    manifest: `# NASA / Core Flight System (cFS)\n\nA platform-independent, flight-proven open-source software architecture deployed on the Lunar Reconnaissance Orbiter (LRO), Parker Solar Probe, and dozens of commercial satellites.`,
+                    files: [
+                        { name: 'MANIFEST.md', size: '1.2 KB', content: '# nasa/cfs\nGitHub: https://github.com/nasa/cfs\nNASA Core Flight System.' }
+                    ],
+                    discussions: []
+                },
+                {
+                    id: 'repo-11',
+                    type: 'space',
+                    org: 'NASA / JPL',
+                    name: 'openmct (Mission Control Web)',
+                    githubRepo: 'nasa/openmct',
+                    githubUrl: 'https://github.com/nasa/openmct',
+                    installCmd: 'git clone https://github.com/nasa/openmct.git',
+                    sdkSnippet: 'git clone https://github.com/nasa/openmct.git\ncd openmct && npm install && npm start\n# Opens a real NASA Mission Control telemetry dashboard on localhost:8080!',
+                    task: 'Flight SW & Robotics',
+                    orbit: 'Ground-to-Orbit',
+                    library: 'JavaScript / Web',
+                    radTol: 'Mission Control',
+                    radScore: 90,
+                    ram: '64 MB',
+                    ramMb: 64,
+                    power: 'Browser',
+                    efficiency: 11.5,
+                    uplinks: 28700,
+                    likes: 12100,
+                    liked: false,
+                    updated: 'Active on GitHub',
+                    timestamp: Date.now() - 39600000,
+                    manifest: `# NASA / Open MCT (Mission Control Technologies)\n\n**NASA's real web-based Mission Control software!** Used to visualize live spacecraft telemetry, rover health, and orbital passes. You can spin it up locally with \`npm start\` in 60 seconds.`,
+                    files: [
+                        { name: 'MANIFEST.md', size: '1.3 KB', content: '# nasa/openmct\nGitHub: https://github.com/nasa/openmct\nNext-generation web mission control framework.' }
+                    ],
+                    discussions: []
+                },
+                {
+                    id: 'repo-12',
+                    type: 'space',
+                    org: 'NASA / JPL',
+                    name: 'astrobee (ISS Free-Flying Robots)',
+                    githubRepo: 'nasa/astrobee',
+                    githubUrl: 'https://github.com/nasa/astrobee',
+                    installCmd: 'git clone https://github.com/nasa/astrobee.git',
+                    sdkSnippet: 'git clone https://github.com/nasa/astrobee.git\n# ROS-based autonomy & vision stack for the 3 flying cube robots aboard the ISS!',
+                    task: 'Flight SW & Robotics',
+                    orbit: 'LEO',
+                    library: 'C++ / Flight',
+                    radTol: 'ISS Micro-G',
+                    radScore: 96,
+                    ram: '512 MB',
+                    ramMb: 512,
+                    power: 'Battery',
+                    efficiency: 14.1,
+                    uplinks: 13400,
+                    likes: 2340,
+                    liked: false,
+                    updated: 'Active on GitHub',
+                    timestamp: Date.now() - 43200000,
+                    manifest: `# NASA / Astrobee Robot Software\n\nSuper fun! Contains the actual ROS autonomous navigation, computer vision, and microgravity propulsion code for **Bumble, Honey, and Queen**—the three free-flying cube robots operating inside the International Space Station.`,
+                    files: [
+                        { name: 'MANIFEST.md', size: '1.4 KB', content: '# nasa/astrobee\nGitHub: https://github.com/nasa/astrobee\nFree-flying autonomous robots on the ISS.' }
+                    ],
+                    discussions: []
+                },
+                {
+                    id: 'repo-13',
+                    type: 'space',
+                    org: 'NASA / JPL',
+                    name: 'open-source-rover (DIY Mars Rover)',
+                    githubRepo: 'nasa-jpl/open-source-rover',
+                    githubUrl: 'https://github.com/nasa-jpl/open-source-rover',
+                    installCmd: 'git clone https://github.com/nasa-jpl/open-source-rover.git',
+                    sdkSnippet: 'git clone https://github.com/nasa-jpl/open-source-rover.git\n# Build your own 6-wheel rocker-bogie Mars rover powered by Raspberry Pi + ROS!',
+                    task: 'Flight SW & Robotics',
+                    orbit: 'Ground-to-Orbit',
+                    library: 'Python',
+                    radTol: 'DIY Hardware',
+                    radScore: 88,
+                    ram: '256 MB',
+                    ramMb: 256,
+                    power: 'Raspberry Pi',
+                    efficiency: 10.8,
+                    uplinks: 34100,
+                    likes: 5600,
+                    liked: false,
+                    updated: 'Active on GitHub',
+                    timestamp: Date.now() - 46800000,
+                    manifest: `# NASA JPL / Open Source Mars Rover\n\nOne of the coolest open-source hardware projects on GitHub! Build a scaled-down 6-wheel Mars rover using off-the-shelf parts and a Raspberry Pi, then deploy your own Vision/LLM agent onto it.`,
+                    files: [
+                        { name: 'MANIFEST.md', size: '1.4 KB', content: '# nasa-jpl/open-source-rover\nGitHub: https://github.com/nasa-jpl/open-source-rover\nBuild-it-yourself 6-wheel Mars rover.' }
+                    ],
+                    discussions: []
+                },
+                {
+                    id: 'repo-14',
+                    type: 'space',
+                    org: 'Open Space Community',
+                    name: 'basilisk (Astrodynamics & RL Sim)',
+                    githubRepo: 'AVSLab/basilisk',
+                    githubUrl: 'https://github.com/AVSLab/basilisk',
+                    installCmd: 'pip install "bsk[all]"',
+                    sdkSnippet: 'pip install "bsk[all]"\n# High-speed C++/Python spacecraft physics simulator for training Satellite RL agents!',
+                    task: 'Astro-RL & Orbits',
+                    orbit: 'LEO',
+                    library: 'C++ / Flight',
+                    radTol: 'Physics Sim',
+                    radScore: 94,
+                    ram: '128 MB',
+                    ramMb: 128,
+                    power: 'Fast Sim',
+                    efficiency: 15.2,
+                    uplinks: 8740,
+                    likes: 1480,
+                    liked: false,
+                    updated: 'Active on GitHub',
+                    timestamp: Date.now() - 50400000,
+                    manifest: `# AVSLab / Basilisk Astrodynamics Simulator\n\nWant to train a **Reinforcement Learning (RL)** AI to dodge space debris or point satellite solar panels? Basilisk is the industry-standard ultra-fast C++/Python spacecraft simulator with 3D Vizard visualization.`,
+                    files: [
+                        { name: 'MANIFEST.md', size: '1.3 KB', content: '# AVSLab/basilisk\nGitHub: https://github.com/AVSLab/basilisk\nAstrodynamics & spacecraft RL simulation framework.' }
+                    ],
+                    discussions: []
+                },
+                {
+                    id: 'repo-15',
+                    type: 'space',
+                    org: 'ESA Φ-lab',
+                    name: 'pykep (Interplanetary Trajectories)',
+                    githubRepo: 'esa/pykep',
+                    githubUrl: 'https://github.com/esa/pykep',
+                    installCmd: 'conda install -c conda-forge pykep',
+                    sdkSnippet: 'conda install -c conda-forge pykep\n\nimport pykep as pk\n# Design gravity-assist trajectories to Mars, Jupiter, and asteroids!',
+                    task: 'Astro-RL & Orbits',
+                    orbit: 'Deep Space',
+                    library: 'Python',
+                    radTol: 'Deep Space',
+                    radScore: 92,
+                    ram: '64 MB',
+                    ramMb: 64,
+                    power: 'CPU',
+                    efficiency: 13.5,
+                    uplinks: 7120,
+                    likes: 1290,
+                    liked: false,
+                    updated: 'Active on GitHub',
+                    timestamp: Date.now() - 54000000,
+                    manifest: `# ESA / PyKEP Interplanetary Trajectory Optimizer\n\nBuilt by the European Space Agency's Advanced Concepts Team. Compute Lambert transfers, low-thrust electric propulsion paths, and planetary gravity assists in Python.`,
+                    files: [
+                        { name: 'MANIFEST.md', size: '1.2 KB', content: '# esa/pykep\nGitHub: https://github.com/esa/pykep\nESA scientific library for interplanetary trajectory design.' }
+                    ],
+                    discussions: []
+                },
+                {
+                    id: 'repo-16',
+                    type: 'space',
+                    org: 'Open Space Community',
+                    name: 'satellite-js (Browser SGP4 Engine)',
+                    githubRepo: 'shashwatak/satellite-js',
+                    githubUrl: 'https://github.com/shashwatak/satellite-js',
+                    installCmd: 'npm install satellite.js',
+                    sdkSnippet: 'npm install satellite.js\n\nimport * as satellite from "satellite.js";\n// Propagate real ISS or Starlink TLE orbits right inside your browser!',
+                    task: 'Astro-RL & Orbits',
+                    orbit: 'Ground-to-Orbit',
+                    library: 'JavaScript / Web',
+                    radTol: 'SGP4 / SDP4',
+                    radScore: 89,
+                    ram: '2.0 MB',
+                    ramMb: 2.0,
+                    power: 'Browser',
+                    efficiency: 16.0,
+                    uplinks: 26300,
+                    likes: 2150,
+                    liked: false,
+                    updated: 'Active on GitHub',
+                    timestamp: Date.now() - 57600000,
+                    manifest: `# satellite.js — Real Orbital Propagation in the Browser\n\nThe exact JavaScript SGP4/SDP4 math engine powering real-time web satellite trackers. Feed it live NORAD TLE data to calculate exact azimuth, elevation, and Doppler shift for any satellite overhead!`,
+                    files: [
+                        { name: 'MANIFEST.md', size: '1.3 KB', content: '# shashwatak/satellite-js\nGitHub: https://github.com/shashwatak/satellite-js\nSGP4 satellite propagation in JavaScript.' }
+                    ],
+                    discussions: []
+                },
+                {
+                    id: 'repo-17',
+                    type: 'space',
+                    org: 'Open Space Community',
+                    name: 'gr-satellites (DIY Satellite Decoder)',
+                    githubRepo: 'daniestevez/gr-satellites',
+                    githubUrl: 'https://github.com/daniestevez/gr-satellites',
+                    installCmd: 'git clone https://github.com/daniestevez/gr-satellites.git',
+                    sdkSnippet: 'git clone https://github.com/daniestevez/gr-satellites.git\n# Plug in a $30 RTL-SDR dongle and decode live telemetry from passing CubeSats!',
+                    task: 'Deep Space Audio & SDR',
+                    orbit: 'Ground-to-Orbit',
+                    library: 'Python',
+                    radTol: 'GNU Radio',
+                    radScore: 91,
+                    ram: '32 MB',
+                    ramMb: 32,
+                    power: 'SDR Dongle',
+                    efficiency: 14.5,
+                    uplinks: 15800,
+                    likes: 1870,
+                    liked: false,
+                    updated: 'Active on GitHub',
+                    timestamp: Date.now() - 61200000,
+                    manifest: `# gr-satellites — Decode Real Satellites From Your Balcony\n\nPlug a $30 RTL-SDR USB radio into your laptop, point an antenna at the sky, and use **gr-satellites** to decode live telemetry packets and images from hundreds of real amateur satellites & CubeSats.`,
+                    files: [
+                        { name: 'MANIFEST.md', size: '1.3 KB', content: '# daniestevez/gr-satellites\nGitHub: https://github.com/daniestevez/gr-satellites\nGNU Radio decoders for Amateur satellites.' }
+                    ],
+                    discussions: []
+                },
+                {
+                    id: 'repo-18',
+                    type: 'dataset',
+                    org: 'Open Space Community',
+                    name: 'python-skyfield (Precision Ephemeris)',
+                    githubRepo: 'skyfielders/python-skyfield',
+                    githubUrl: 'https://github.com/skyfielders/python-skyfield',
+                    installCmd: 'pip install skyfield',
+                    sdkSnippet: 'pip install skyfield\n\nfrom skyfield.api import load\nsatellites = load.tle_file("https://celestrak.org/NORAD/elements/gp.php?GROUP=stations&FORMAT=tle")',
+                    task: 'Astro-RL & Orbits',
+                    orbit: 'Ground-to-Orbit',
+                    library: 'Python',
+                    radTol: 'Sub-Arcsec',
+                    radScore: 87,
+                    ram: '16 MB',
+                    ramMb: 16,
+                    power: 'CPU',
+                    efficiency: 15.1,
+                    uplinks: 21400,
+                    likes: 2640,
+                    liked: false,
+                    updated: 'Active on GitHub',
+                    timestamp: Date.now() - 64800000,
+                    manifest: `# Skyfield — High-Precision Astronomy & Satellite Tracking\n\nComputes positions of stars, planets, and Earth-orbiting satellites (ISS, Starlink, Hubble) in pure Python with results matching the US Naval Observatory Astronomical Almanac.`,
+                    files: [
+                        { name: 'MANIFEST.md', size: '1.2 KB', content: '# skyfielders/python-skyfield\nGitHub: https://github.com/skyfielders/python-skyfield\nElegant astronomy and satellite passes in Python.' }
+                    ],
+                    discussions: []
+                },
+                {
+                    id: 'repo-19',
+                    type: 'dataset',
+                    org: 'Open Space Community',
+                    name: 'lightkurve (Exoplanet Hunter)',
+                    githubRepo: 'lightkurve/lightkurve',
+                    githubUrl: 'https://github.com/lightkurve/lightkurve',
+                    installCmd: 'pip install lightkurve',
+                    sdkSnippet: 'pip install lightkurve\n\nimport lightkurve as lk\n# Download real NASA TESS space telescope data and hunt for exoplanets!\nlc = lk.search_lightcurve("TRAPPIST-1", mission="Kepler").download()',
+                    task: 'Space Datasets',
+                    orbit: 'Deep Space',
+                    library: 'Python',
+                    radTol: 'Kepler / TESS',
+                    radScore: 93,
+                    ram: '48 MB',
+                    ramMb: 48,
+                    power: 'Notebook',
+                    efficiency: 12.7,
+                    uplinks: 14900,
+                    likes: 1560,
+                    liked: false,
+                    updated: 'Active on GitHub',
+                    timestamp: Date.now() - 68400000,
+                    manifest: `# Lightkurve — Hunt Real Exoplanets with NASA TESS & Kepler\n\nOne of the most magical space data packages ever made. In 3 lines of Python, download real lightcurve brightness data from NASA's **Kepler & TESS** space telescopes and detect orbiting exoplanets!`,
+                    files: [
+                        { name: 'MANIFEST.md', size: '1.3 KB', content: '# lightkurve/lightkurve\nGitHub: https://github.com/lightkurve/lightkurve\nKepler & TESS exoplanet time-series analysis.' }
+                    ],
+                    discussions: []
+                },
+                {
+                    id: 'repo-20',
+                    type: 'dataset',
+                    org: 'UC Berkeley SETI',
+                    name: 'blimpy (Breakthrough Listen SETI)',
+                    githubRepo: 'UCBerkeleySETI/blimpy',
+                    githubUrl: 'https://github.com/UCBerkeleySETI/blimpy',
+                    installCmd: 'pip install blimpy',
+                    sdkSnippet: 'pip install blimpy\n\nfrom blimpy import Waterfall\n# Inspect real radio telescope waterfall spectra searching for extraterrestrial signals!',
+                    task: 'Deep Space Audio & SDR',
+                    orbit: 'Deep Space',
+                    library: 'Python',
+                    radTol: 'SETI Radio',
+                    radScore: 95,
+                    ram: '128 MB',
+                    ramMb: 128,
+                    power: 'Science',
+                    efficiency: 13.8,
+                    uplinks: 9240,
+                    likes: 1340,
+                    liked: false,
+                    updated: 'Active on GitHub',
+                    timestamp: Date.now() - 72000000,
+                    manifest: `# UC Berkeley SETI / Blimpy (Breakthrough Listen)\n\nDirectly aligned with **Maximizing the Light Cone of Consciousness**. Blimpy is the real Python library used by Breakthrough Listen astronomers to load, visualize, and run AI anomaly detection on petabytes of radio telescope data searching for extraterrestrial intelligence.`,
+                    files: [
+                        { name: 'MANIFEST.md', size: '1.4 KB', content: '# UCBerkeleySETI/blimpy\nGitHub: https://github.com/UCBerkeleySETI/blimpy\nBreakthrough Listen radio telescope data I/O.' }
+                    ],
+                    discussions: []
+                }
+            ]
+        };
+
+        // ============================================================
+        // 2. APPLICATION STATE & PERSISTENCE
+        // ============================================================
+        let DB = loadDB();
+        let currentView = 'hub';
+        let currentRepoId = null;
+        let currentInspectedFileIdx = 0;
+        let launchType = 'model';
+        let uploadedLocalFile = null;
+        let leaderboardSort = { key: 'radScore', desc: true };
+
+        const filters = {
+            search: '',
+            type: 'all',
+            org: null,
+            tasks: new Set(),
+            orbits: new Set(),
+            libs: new Set()
+        };
+
+        function loadDB() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    if (parsed && Array.isArray(parsed.repos) && parsed.repos.length > 0) {
+                        return parsed;
+                    }
+                }
+            } catch (e) {
+                console.warn('LocalStorage unavailable, using in-memory DB:', e);
+            }
+            return JSON.parse(JSON.stringify(DEFAULT_DB));
+        }
+
+        function saveDB() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(DB));
+            } catch (e) {
+                console.warn('Could not persist to localStorage:', e);
+            }
+        }
+
+        function resetDemoDatabase() {
+            try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+            DB = JSON.parse(JSON.stringify(DEFAULT_DB));
+            resetAllFilters();
+            navigateTo('hub');
+            showToast('<span class="text-brand-yellow font-bold">SYSTEM RESET</span><br>Restored 20 verified Space AI repositories.');
+        }
+
+        // ============================================================
+        // 3. UTILITIES (TOAST, SAFE CLIPBOARD, FILE DOWNLOAD, ESCAPE)
+        // ============================================================
+        function escapeHTML(str) {
+            return String(str || '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+        }
+
+        function showToast(htmlMsg) {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            toast.className = 'toast';
+            toast.innerHTML = htmlMsg;
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transition = 'opacity 0.25s ease';
+                setTimeout(() => toast.remove(), 250);
+            }, 3400);
+        }
+
+        function copyTextSafe(text, label) {
+            try {
+                const textarea = document.createElement('textarea');
+                textarea.value = text;
+                textarea.style.position = 'fixed';
+                textarea.style.left = '-9999px';
+                document.body.appendChild(textarea);
+                textarea.select();
+                document.execCommand('copy');
+                document.body.removeChild(textarea);
+                showToast(`<span class="text-brand-yellow font-bold">COPIED TO CLIPBOARD</span><br>${escapeHTML(label || text)}`);
+            } catch (e) {
+                showToast(`<span class="text-brand-orange font-bold">COPY FAILED</span><br>Please select and copy manually.`);
+            }
+        }
+
+        function triggerFileDownload(filename, content, mimeType = 'text/plain') {
+            const blob = new Blob([content], { type: mimeType });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = filename;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        }
+
+        function renderSimpleMarkdown(md) {
+            const safe = escapeHTML(md || '');
+            return safe
+                .replace(/^### (.*$)/gim, '<h3 class="font-black text-base uppercase tracking-tight mt-4 mb-1 text-brand-blue">$1</h3>')
+                .replace(/^## (.*$)/gim, '<h2 class="font-black text-lg uppercase tracking-tight mt-4 mb-2">$1</h2>')
+                .replace(/^# (.*$)/gim, '<h1 class="font-black text-xl uppercase tracking-tight border-b-2 border-gray-200 pb-2 mb-3">$1</h1>')
+                .replace(/\*\*(.*?)\*\*/gim, '<strong class="font-extrabold text-brand-black">$1</strong>')
+                .replace(/\*(.*?)\*/gim, '<em class="italic">$1</em>')
+                .replace(/`([^`]+)`/gim, '<code class="bg-brand-bg border border-gray-300 px-1 py-0.5 font-mono text-xs text-brand-orange">$1</code>')
+                .replace(/^- (.*$)/gim, '<li class="ml-4 list-disc text-gray-700">$1</li>')
+                .replace(/\n\n/g, '</p><p class="text-gray-700">')
+                .replace(/\n/g, '<br>');
+        }
+
+        // ============================================================
+        // 4. ROUTER & NAVIGATION
+        // ============================================================
+        function navigateTo(view, param = null) {
+            currentView = view;
+            const views = ['hub', 'repo', 'leaderboard', 'papers', 'orgs', 'launchpad'];
+            views.forEach(v => {
+                const el = document.getElementById(`view-${v}`);
+                if (el) {
+                    el.classList.add('hidden');
+                    el.classList.remove('flex');
+                }
+                const nav = document.getElementById(`nav-${v}`);
+                if (nav && v !== 'launchpad') {
+                    nav.classList.toggle('active', v === view);
+                }
+            });
+
+            const activeEl = document.getElementById(`view-${view}`);
+            if (activeEl) {
+                activeEl.classList.remove('hidden');
+                activeEl.classList.add('flex');
+            }
+
+            if (view === 'hub') {
+                renderSidebarFilters();
+                renderHubOrgsStrip();
+                renderHubHighlights();
+                renderHubGrid();
+            } else if (view === 'repo' && param) {
+                openRepoDetail(param);
+            } else if (view === 'leaderboard') {
+                renderLeaderboard();
+            } else if (view === 'papers') {
+                renderPapersFull();
+            } else if (view === 'orgs') {
+                renderOrgsFull();
+            } else if (view === 'launchpad') {
+                setTimeout(resizeThreeCanvas, 60);
+            }
+
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // ============================================================
+        // 5. HUB VIEW: FILTERS, SEARCH, HIGHLIGHTS & GRID
+        // ============================================================
+        function handleSearch(val) {
+            filters.search = val.trim().toLowerCase();
+            document.getElementById('clear-search-btn').classList.toggle('hidden', !filters.search);
+            if (currentView !== 'hub') {
+                navigateTo('hub');
+            } else {
+                renderHubGrid();
+            }
+        }
+
+        function clearSearch() {
+            document.getElementById('global-search').value = '';
+            handleSearch('');
+        }
+
+        function setRepoTypeFilter(type) {
+            filters.type = type;
+            ['all', 'model', 'dataset', 'space'].forEach(t => {
+                const btn = document.getElementById(`subtab-${t}`);
+                if (!btn) return;
+                if (t === type) {
+                    btn.className = 'pb-1 border-b-2 border-brand-orange text-brand-orange';
+                } else {
+                    btn.className = 'pb-1 border-b-2 border-transparent text-gray-500 hover:text-brand-black';
+                }
+            });
+            renderHubGrid();
+        }
+
+        function toggleFilter(group, value) {
+            const set = filters[group];
+            if (set.has(value)) set.delete(value);
+            else set.add(value);
+            renderSidebarFilters();
+            renderHubGrid();
+        }
+
+        function filterByOrg(orgId) {
+            filters.org = orgId;
+            const banner = document.getElementById('active-org-banner');
+            if (orgId) {
+                banner.classList.remove('hidden');
+                document.getElementById('active-org-name').innerText = orgId;
+            } else {
+                banner.classList.add('hidden');
+            }
+            if (currentView !== 'hub') {
+                navigateTo('hub');
+            } else {
+                renderHubOrgsStrip();
+                renderHubGrid();
+            }
+        }
+
+        function resetAllFilters() {
+            filters.search = '';
+            filters.type = 'all';
+            filters.org = null;
+            filters.tasks.clear();
+            filters.orbits.clear();
+            filters.libs.clear();
+            document.getElementById('global-search').value = '';
+            document.getElementById('clear-search-btn').classList.add('hidden');
+            document.getElementById('active-org-banner').classList.add('hidden');
+            setRepoTypeFilter('all');
+            renderSidebarFilters();
+            renderHubOrgsStrip();
+            renderHubGrid();
+        }
+
+        function renderSidebarFilters() {
+            const allTasks = ['Cosmic Vision', 'Flight SW & Robotics', 'Astro-RL & Orbits', 'Deep Space Audio & SDR', 'Space Datasets'];
+            const allOrbits = ['LEO', 'Deep Space', 'Ground-to-Orbit'];
+            const allLibs = ['PyTorch', 'Python', 'C++ / Flight', 'JavaScript / Web'];
+
+            document.getElementById('filter-tasks').innerHTML = allTasks.map(t => {
+                const count = DB.repos.filter(r => r.task === t).length;
+                const active = filters.tasks.has(t);
+                return `
+                    <label onclick="toggleFilter('tasks', '${t}')" class="flex items-center justify-between p-1.5 border ${active ? 'bg-brand-orange text-white border-brand-black shadow-[2px_2px_0_#0F172A]' : 'bg-white border-gray-300 hover:border-brand-black'} cursor-pointer transition-all">
+                        <span class="truncate pr-2">${t}</span>
+                        <span class="text-[10px] ${active ? 'text-brand-yellow' : 'text-gray-400'}">${count}</span>
+                    </label>
+                `;
+            }).join('');
+
+            document.getElementById('filter-orbits').innerHTML = allOrbits.map(o => {
+                const count = DB.repos.filter(r => r.orbit === o).length;
+                const active = filters.orbits.has(o);
+                return `
+                    <label onclick="toggleFilter('orbits', '${o}')" class="flex items-center justify-between p-1.5 border ${active ? 'bg-brand-blue text-white border-brand-black shadow-[2px_2px_0_#0F172A]' : 'bg-white border-gray-300 hover:border-brand-black'} cursor-pointer transition-all">
+                        <span class="truncate pr-2">${o}</span>
+                        <span class="text-[10px] ${active ? 'text-brand-yellow' : 'text-gray-400'}">${count}</span>
+                    </label>
+                `;
+            }).join('');
+
+            document.getElementById('filter-libs').innerHTML = allLibs.map(l => {
+                const count = DB.repos.filter(r => r.library === l).length;
+                const active = filters.libs.has(l);
+                return `
+                    <label onclick="toggleFilter('libs', '${l}')" class="flex items-center justify-between p-1.5 border ${active ? 'bg-brand-black text-brand-yellow border-brand-black shadow-[2px_2px_0_#FF4F00]' : 'bg-white border-gray-300 hover:border-brand-black'} cursor-pointer transition-all">
+                        <span class="truncate pr-2">${l}</span>
+                        <span class="text-[10px] ${active ? 'text-white' : 'text-gray-400'}">${count}</span>
+                    </label>
+                `;
+            }).join('');
+        }
+
+        function renderHubOrgsStrip() {
+            const strip = document.getElementById('hub-orgs-strip');
+            strip.innerHTML = DB.orgs.map(o => {
+                const count = DB.repos.filter(r => r.org === o.id).length;
+                const isSelected = filters.org === o.id ? 'ring-2 ring-brand-orange' : '';
+                return `
+                    <div onclick="filterByOrg('${o.id}')" class="brutal-box brutal-box-hover p-3 min-w-[195px] flex items-center justify-between gap-2 cursor-pointer group ${isSelected}">
+                        <div class="flex items-center gap-2.5 min-w-0">
+                            <div class="w-9 h-9 ${o.bg} font-black flex items-center justify-center border-2 border-brand-black flex-shrink-0">${o.badge}</div>
+                            <div class="min-w-0">
+                                <h4 class="font-black text-xs group-hover:text-brand-orange truncate">${o.name}</h4>
+                                <p class="text-[10px] font-mono text-gray-500">${count > 0 ? count + ' Payloads' : 'Official Partner'}</p>
+                            </div>
+                        </div>
+                        ${o.url ? `<a href="${o.url}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" title="Open Official Site / GitHub" class="text-gray-400 hover:text-brand-blue p-1"><i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i></a>` : ''}
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function renderHubHighlights() {
+            // Top Leaderboard Entry
+            const topRepo = [...DB.repos].sort((a, b) => b.radScore - a.radScore)[0];
+            const lbBox = document.getElementById('hub-leaderboard-top');
+            if (topRepo) {
+                lbBox.onclick = () => navigateTo('repo', topRepo.id);
+                lbBox.innerHTML = `
+                    <div class="flex items-center justify-between">
+                        <span class="text-[10px] font-mono font-bold bg-brand-orange text-white px-1.5 py-0.5">#1 ENDURANCE CHAMPION</span>
+                        <span class="text-xs font-mono font-bold text-brand-blue">${topRepo.efficiency} TFLOPS/W</span>
+                    </div>
+                    <div class="font-black text-sm truncate">${topRepo.org} / ${topRepo.name}</div>
+                    <div class="flex gap-4 text-[10px] font-mono font-bold text-gray-600">
+                        <span>RAD: ${topRepo.radTol}</span>
+                        <span>RAM: ${topRepo.ram}</span>
+                        <span>PWR: ${topRepo.power}</span>
+                    </div>
+                `;
+            }
+
+            // Top 2 Papers Preview
+            const papersBox = document.getElementById('hub-papers-preview');
+            papersBox.innerHTML = DB.papers.slice(0, 2).map(p => `
+                <div onclick="navigateTo('repo', '${p.linkedRepoId}')" class="border-2 border-gray-200 hover:border-brand-black p-2.5 cursor-pointer transition-colors group">
+                    <div class="flex justify-between items-center text-[10px] font-mono font-bold mb-1">
+                        <span class="text-brand-blue">${p.arxiv}</span>
+                        <span class="text-brand-orange"><i class="fa-solid fa-caret-up"></i> ${p.upvotes}</span>
+                    </div>
+                    <div class="font-bold text-xs leading-snug group-hover:text-brand-orange line-clamp-2">${p.title}</div>
+                </div>
+            `).join('');
+        }
+
+        function renderHubGrid() {
+            const sortBy = document.getElementById('sort-select').value;
+            let list = DB.repos.filter(r => {
+                if (filters.type !== 'all' && r.type !== filters.type) return false;
+                if (filters.org && r.org !== filters.org) return false;
+                if (filters.tasks.size > 0 && !filters.tasks.has(r.task)) return false;
+                if (filters.orbits.size > 0 && !filters.orbits.has(r.orbit)) return false;
+                if (filters.libs.size > 0 && !filters.libs.has(r.library)) return false;
+                if (filters.search) {
+                    const hay = `${r.org} ${r.name} ${r.task} ${r.orbit} ${r.library} ${r.manifest}`.toLowerCase();
+                    if (!hay.includes(filters.search)) return false;
+                }
+                return true;
+            });
+
+            if (sortBy === 'uplinks') list.sort((a, b) => b.uplinks - a.uplinks);
+            else if (sortBy === 'likes') list.sort((a, b) => b.likes - a.likes);
+            else if (sortBy === 'recent') list.sort((a, b) => b.timestamp - a.timestamp);
+
+            document.getElementById('payload-count-badge').innerText = list.length;
+
+            // Hide Highlights when searching/filtering heavily so user sees results immediately
+            const hasActiveFilter = filters.search || filters.org || filters.tasks.size > 0 || filters.orbits.size > 0 || filters.libs.size > 0;
+            document.getElementById('hub-highlights-section').classList.toggle('hidden', Boolean(hasActiveFilter));
+
+            const grid = document.getElementById('hub-grid');
+            if (list.length === 0) {
+                grid.innerHTML = `
+                    <div class="col-span-full brutal-box p-10 text-center bg-white">
+                        <i class="fa-solid fa-satellite text-3xl text-gray-300 mb-3"></i>
+                        <p class="font-black text-sm uppercase">No orbital payloads match your telemetry filter.</p>
+                        <button onclick="resetAllFilters()" class="brutal-btn-secondary px-4 py-1.5 text-xs mt-4">Reset All Filters</button>
+                    </div>
+                `;
+                return;
+            }
+
+            grid.innerHTML = list.map(r => {
+                const typeIcon = r.type === 'model' ? 'fa-brain text-brand-orange' : (r.type === 'dataset' ? 'fa-database text-brand-blue' : 'fa-microchip text-emerald-600');
+                const typeTag = r.type.toUpperCase();
+                return `
+                    <div onclick="navigateTo('repo', '${r.id}')" class="bg-white border-2 border-brand-black p-3.5 flex flex-col justify-between h-36 shadow-[3px_3px_0_#0F172A] hover:translate-x-[1.5px] hover:translate-y-[1.5px] hover:shadow-[1.5px_1.5px_0_#FF4F00] transition-all cursor-pointer group relative">
+                        <div>
+                            <div class="flex items-center justify-between gap-2 mb-1.5">
+                                <span class="text-[9px] font-mono font-bold px-1.5 py-0.5 bg-brand-bg border border-brand-black">${typeTag} • ${r.orbit}</span>
+                                ${r.githubUrl ? `<a href="${r.githubUrl}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" class="text-[10px] font-mono font-bold text-gray-500 hover:text-brand-black flex items-center gap-1" title="Open on GitHub"><i class="fa-brands fa-github"></i> ${r.githubRepo ? r.githubRepo.split('/')[0] : 'GitHub'} <i class="fa-solid fa-arrow-up-right-from-square text-[8px]"></i></a>` : `<span class="text-[10px] font-mono text-gray-400">${r.updated}</span>`}
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <i class="fa-solid ${typeIcon} text-xs flex-shrink-0"></i>
+                                <h3 class="font-bold text-xs sm:text-sm text-brand-blue truncate group-hover:text-brand-orange transition-colors">
+                                    <span class="text-gray-500 font-semibold">${r.org} /</span> ${r.name}
+                                </h3>
+                            </div>
+                        </div>
+
+                        <div class="flex items-center justify-between text-[10px] font-mono font-bold text-gray-600 pt-2 border-t border-gray-200">
+                            <span class="bg-gray-100 px-1.5 py-0.5 border border-gray-300 truncate max-w-[130px]">${r.task}</span>
+                            <div class="flex items-center gap-3">
+                                <span title="Uplinks / Clones"><i class="fa-solid fa-arrow-up text-brand-orange"></i> ${r.uplinks.toLocaleString()}</span>
+                                <span title="Likes / Stars"><i class="fa-solid fa-heart ${r.liked ? 'text-brand-orange' : 'text-gray-400'}"></i> ${r.likes.toLocaleString()}</span>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // ============================================================
+        // 6. REPOSITORY DETAIL PAGE (FULL HF EXPERIENCE + REAL GITHUB)
+        // ============================================================
+        function openRepoDetail(repoId) {
+            const repo = DB.repos.find(r => r.id === repoId);
+            if (!repo) { navigateTo('hub'); return; }
+            currentRepoId = repoId;
+            currentInspectedFileIdx = 0;
+
+            // Header
+            document.getElementById('repo-type-badge').innerText = repo.type.toUpperCase();
+            const orgBtn = document.getElementById('repo-org-link');
+            orgBtn.innerText = repo.org;
+            orgBtn.onclick = () => filterByOrg(repo.org);
+            document.getElementById('repo-name-title').innerText = repo.name;
+
+            // Real GitHub Link & Sync Button
+            const ghLink = document.getElementById('repo-github-link');
+            const syncBtn = document.getElementById('repo-sync-gh-btn');
+            if (repo.githubUrl) {
+                ghLink.href = repo.githubUrl;
+                ghLink.classList.remove('hidden');
+                syncBtn.classList.remove('hidden');
+            } else {
+                ghLink.classList.add('hidden');
+                syncBtn.classList.add('hidden');
+            }
+
+            updateLikeButtonUI(repo);
+
+            // Tags Bar
+            document.getElementById('repo-tags-bar').innerHTML = `
+                <span class="px-2 py-0.5 bg-brand-bg border border-brand-black"><i class="fa-solid fa-tag mr-1 text-brand-orange"></i>${repo.task}</span>
+                <span class="px-2 py-0.5 bg-brand-blue text-white border border-brand-black"><i class="fa-solid fa-satellite mr-1"></i>${repo.orbit}</span>
+                <span class="px-2 py-0.5 bg-white border border-brand-black"><i class="fa-solid fa-code mr-1 text-brand-blue"></i>${repo.library}</span>
+                <span class="px-2 py-0.5 bg-brand-yellow border border-brand-black"><i class="fa-solid fa-shield-halved mr-1"></i>${repo.radTol}</span>
+            `;
+
+            // Counts
+            document.getElementById('rtab-files-count').innerText = (repo.files || []).length;
+            document.getElementById('rtab-comm-count').innerText = (repo.discussions || []).length;
+
+            // Manifest Content
+            document.getElementById('repo-manifest-content').innerHTML = `<p class="text-gray-700">${renderSimpleMarkdown(repo.manifest)}</p>`;
+
+            // SDK Code
+            document.getElementById('repo-sdk-code').innerText = repo.sdkSnippet ||
+`# Clone & deploy to orbital edge
+${repo.installCmd || `git clone https://github.com/${repo.org}/${repo.name}.git`}
+
+# Run via OrbitFace Telemetry Bridge
+from orbitface import OrbitalHub
+payload = OrbitalHub.pull("${repo.org}/${repo.name}", orbit="${repo.orbit}")`;
+
+            // Hardware Specs
+            document.getElementById('repo-specs-grid').innerHTML = `
+                <div class="p-2.5 bg-brand-bg border border-brand-black"><span class="block text-[9px] text-gray-500">RAD-TOLERANCE</span><strong class="text-brand-orange">${repo.radTol}</strong></div>
+                <div class="p-2.5 bg-brand-bg border border-brand-black"><span class="block text-[9px] text-gray-500">ONBOARD RAM</span><strong>${repo.ram}</strong></div>
+                <div class="p-2.5 bg-brand-bg border border-brand-black"><span class="block text-[9px] text-gray-500">POWER DRAW</span><strong>${repo.power}</strong></div>
+                <div class="p-2.5 bg-brand-bg border border-brand-black"><span class="block text-[9px] text-gray-500">EFFICIENCY</span><strong class="text-brand-blue">${repo.efficiency} TF/W</strong></div>
+            `;
+
+            // Reset inference widget
+            document.getElementById('inference-input').value = `Analyze orbital telemetry for ${repo.name} using live cosmic radiation entropy.`;
+            document.getElementById('inference-output').classList.add('hidden');
+
+            renderRepoFilesList(repo);
+            renderRepoDiscussions(repo);
+            switchRepoSubTab('card');
+        }
+
+        function updateLikeButtonUI(repo) {
+            const btn = document.getElementById('repo-like-btn');
+            btn.innerHTML = `<i class="${repo.liked ? 'fa-solid text-brand-orange' : 'fa-regular'} fa-heart"></i> <span id="repo-like-count">${repo.likes.toLocaleString()}</span>`;
+        }
+
+        function toggleCurrentRepoLike() {
+            const repo = DB.repos.find(r => r.id === currentRepoId);
+            if (!repo) return;
+            repo.liked = !repo.liked;
+            repo.likes += repo.liked ? 1 : -1;
+            saveDB();
+            updateLikeButtonUI(repo);
+            showToast(repo.liked ? `<span class="text-brand-yellow font-bold">STARRED PAYLOAD</span><br>${repo.org}/${repo.name}` : `Removed star from ${repo.name}`);
+        }
+
+        function switchRepoSubTab(tab) {
+            ['card', 'files', 'community'].forEach(t => {
+                const btn = document.getElementById(`rtab-${t}`);
+                const panel = document.getElementById(`repo-panel-${t}`);
+                btn.classList.toggle('active', t === tab);
+                if (t === tab) {
+                    panel.classList.remove('hidden');
+                    panel.classList.add(t === 'community' ? 'flex' : 'grid');
+                } else {
+                    panel.classList.add('hidden');
+                    panel.classList.remove('grid', 'flex');
+                }
+            });
+        }
+
+        function renderRepoFilesList(repo) {
+            const files = repo.files || [];
+            const listEl = document.getElementById('repo-files-list');
+            listEl.innerHTML = files.map((f, idx) => `
+                <button onclick="inspectRepoFile(${idx})" class="w-full text-left py-2.5 px-2 flex justify-between items-center hover:bg-brand-yellow transition-colors ${idx === currentInspectedFileIdx ? 'bg-brand-bg font-black text-brand-blue' : ''}">
+                    <span class="truncate"><i class="fa-regular fa-file-code mr-2 text-brand-orange"></i>${escapeHTML(f.name)}</span>
+                    <span class="text-[10px] text-gray-500 flex-shrink-0 ml-2">${f.size}</span>
+                </button>
+            `).join('');
+            if (files.length > 0) inspectRepoFile(0);
+        }
+
+        function inspectRepoFile(idx) {
+            const repo = DB.repos.find(r => r.id === currentRepoId);
+            if (!repo || !repo.files[idx]) return;
+            currentInspectedFileIdx = idx;
+            const file = repo.files[idx];
+            document.getElementById('file-viewer-name').innerText = `${repo.org}/${repo.name}/${file.name}`;
+            document.getElementById('file-viewer-content').innerText = file.content;
+        }
+
+        function downloadInspectedFile() {
+            const repo = DB.repos.find(r => r.id === currentRepoId);
+            if (!repo || !repo.files[currentInspectedFileIdx]) return;
+            const file = repo.files[currentInspectedFileIdx];
+            triggerFileDownload(file.name, file.content);
+            showToast(`<span class="text-green-400 font-bold">DOWNLINK COMPLETE</span><br>Saved ${escapeHTML(file.name)} to local disk.`);
+        }
+
+        function downloadCurrentRepoBundle() {
+            const repo = DB.repos.find(r => r.id === currentRepoId);
+            if (!repo) return;
+            repo.uplinks += 1;
+            saveDB();
+            const bundle = JSON.stringify({
+                orbitface_protocol: 'v1.1',
+                repository: `${repo.org}/${repo.name}`,
+                github: repo.githubUrl || null,
+                orbit: repo.orbit,
+                specs: { radTol: repo.radTol, ram: repo.ram, power: repo.power },
+                files: repo.files
+            }, null, 2);
+            const safeName = repo.name.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+            triggerFileDownload(`${safeName}-orbitface-bundle.json`, bundle, 'application/json');
+            showToast(`<span class="text-green-400 font-bold">S-BAND DOWNLINK COMPLETE</span><br>Downloaded ${safeName}-orbitface-bundle.json`);
+        }
+
+        function copyRepoCLI() {
+            const repo = DB.repos.find(r => r.id === currentRepoId);
+            if (!repo) return;
+            const cmd = repo.installCmd || (repo.githubUrl ? `git clone ${repo.githubUrl}.git` : `orbitface pull ${repo.org}/${repo.name}`);
+            copyTextSafe(cmd, cmd);
+        }
+
+        function copySDKSnippet() {
+            const code = document.getElementById('repo-sdk-code').innerText;
+            copyTextSafe(code, 'SDK Quickstart Snippet');
+        }
+
+        async function syncLiveGitHubMeta() {
+            const repo = DB.repos.find(r => r.id === currentRepoId);
+            if (!repo || !repo.githubRepo) return;
+            const btn = document.getElementById('repo-sync-gh-btn');
+            btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Syncing...';
+            try {
+                const res = await fetch(`https://api.github.com/repos/${repo.githubRepo}`);
+                if (!res.ok) throw new Error('GitHub API rate limit');
+                const data = await res.json();
+                repo.likes = data.stargazers_count;
+                repo.updated = `GH Push: ${new Date(data.pushed_at).toLocaleDateString()}`;
+                saveDB();
+                updateLikeButtonUI(repo);
+                showToast(`<span class="text-green-400 font-bold">LIVE GITHUB SYNCED</span><br>★ ${data.stargazers_count.toLocaleString()} Stars • ⑂ ${data.forks_count.toLocaleString()} Forks • ${data.language || 'Space'}`);
+            } catch (err) {
+                showToast(`<span class="text-brand-yellow font-bold">GITHUB API LIMIT</span><br>Using cached orbital telemetry. Click the GitHub button to open directly.`);
+            }
+            btn.innerHTML = '<i class="fa-solid fa-arrows-rotate"></i> Sync Live GH';
+        }
+
+        function runHostedInference() {
+            const repo = DB.repos.find(r => r.id === currentRepoId);
+            const prompt = document.getElementById('inference-input').value.trim();
+            if (!repo || !prompt) return;
+
+            const btn = document.getElementById('btn-run-inference');
+            const out = document.getElementById('inference-output');
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Routing to LEO-NODE-04...';
+            out.classList.remove('hidden');
+            out.innerHTML = `<div class="text-brand-yellow">[UPLINK] Transmitting query to ${repo.orbit} node...</div>`;
+
+            setTimeout(() => {
+                const rad = (1.12 + Math.random() * 0.45).toFixed(3);
+                const lat = (Math.random() * 100 - 50).toFixed(2);
+                const lng = (Math.random() * 360 - 180).toFixed(2);
+                const hash = '0x' + Array.from({ length: 16 }, () => Math.floor(Math.random() * 16).toString(16)).join('');
+
+                out.innerHTML = `
+                    <div class="text-green-400 font-bold">[INFERENCE_OK] Payload: ${escapeHTML(repo.name)}</div>
+                    <div class="text-gray-200 border-l-2 border-brand-orange pl-2 py-1">
+                        Executed orbital pass over (${lat}°, ${lng}°). Cosmic radiation seed (${rad} µSv/h) fused with query vector: "${escapeHTML(prompt.slice(0, 72))}${prompt.length > 72 ? '...' : ''}". Light cone delta verified.
+                    </div>
+                    <div class="bg-white/10 p-2 text-[10px] text-brand-yellow">
+                        <div>PROOF OF SPACE COMPUTATION (PoSC)</div>
+                        <div class="text-gray-300">SIG: ${hash} • NODE: ORBIT-4</div>
+                    </div>
+                `;
+                btn.disabled = false;
+                btn.innerHTML = '<i class="fa-solid fa-play"></i> Compute in Orbit';
+            }, 900);
+        }
+
+        function renderRepoDiscussions(repo) {
+            const list = document.getElementById('repo-discussions-list');
+            const items = repo.discussions || [];
+            if (items.length === 0) {
+                list.innerHTML = `<div class="brutal-box bg-white p-6 text-center font-mono text-xs text-gray-500">No telemetry reports yet. Start the first discussion above!</div>`;
+                return;
+            }
+            list.innerHTML = items.map(d => `
+                <div class="brutal-box bg-white p-4">
+                    <div class="flex justify-between items-center border-b border-gray-200 pb-2 mb-2 font-mono text-xs">
+                        <span class="font-black text-brand-blue"><i class="fa-solid fa-user-astronaut mr-1.5"></i>${escapeHTML(d.author)}</span>
+                        <span class="text-gray-400 text-[10px]">${escapeHTML(d.time)}</span>
+                    </div>
+                    <p class="text-xs text-gray-800 leading-relaxed">${escapeHTML(d.text)}</p>
+                </div>
+            `).join('');
+        }
+
+        function postDiscussionComment() {
+            const repo = DB.repos.find(r => r.id === currentRepoId);
+            if (!repo) return;
+            const author = document.getElementById('comm-author').value.trim() || 'orbital-dev';
+            const text = document.getElementById('comm-text').value.trim();
+            if (!text) {
+                showToast('<span class="text-brand-orange font-bold">EMPTY MESSAGE</span><br>Please enter a telemetry report or comment.');
+                return;
+            }
+            repo.discussions = repo.discussions || [];
+            repo.discussions.unshift({ author, time: 'Just now', text });
+            saveDB();
+            document.getElementById('comm-text').value = '';
+            document.getElementById('rtab-comm-count').innerText = repo.discussions.length;
+            renderRepoDiscussions(repo);
+            showToast('<span class="text-green-400 font-bold">COMMENT PUBLISHED</span><br>Synced to local orbital log.');
+        }
+
+        // ============================================================
+        // 7. LEADERBOARD, PAPERS & ORGANIZATIONS VIEWS
+        // ============================================================
+        function sortLeaderboard(key) {
+            if (leaderboardSort.key === key) leaderboardSort.desc = !leaderboardSort.desc;
+            else { leaderboardSort.key = key; leaderboardSort.desc = (key !== 'ramMb'); }
+            renderLeaderboard();
+        }
+
+        function renderLeaderboard() {
+            const sorted = [...DB.repos].sort((a, b) => {
+                const diff = (a[leaderboardSort.key] || 0) - (b[leaderboardSort.key] || 0);
+                return leaderboardSort.desc ? -diff : diff;
+            });
+
+            document.getElementById('leaderboard-tbody').innerHTML = sorted.map((r, idx) => `
+                <tr class="hover:bg-brand-yellow/30 transition-colors">
+                    <td class="p-3.5">${idx === 0 ? '<span class="bg-brand-orange text-white px-2 py-0.5">#1</span>' : `#${idx + 1}`}</td>
+                    <td class="p-3.5">
+                        <button onclick="navigateTo('repo', '${r.id}')" class="text-left hover:text-brand-orange">
+                            <span class="text-gray-500">${r.org} /</span> <span class="text-brand-blue font-black">${r.name}</span>
+                        </button>
+                    </td>
+                    <td class="p-3.5 text-brand-orange">${r.radScore} <span class="text-[10px] text-gray-500">(${r.radTol})</span></td>
+                    <td class="p-3.5 text-brand-blue">${r.efficiency} TF/W</td>
+                    <td class="p-3.5">${r.ram}</td>
+                    <td class="p-3.5"><span class="bg-brand-bg border border-brand-black px-1.5 py-0.5 text-[10px]">${r.orbit}</span></td>
+                    <td class="p-3.5 text-right">
+                        <button onclick="navigateTo('repo', '${r.id}')" class="brutal-btn-secondary px-2.5 py-1 text-[10px]">Inspect</button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function upvotePaper(paperId) {
+            const p = DB.papers.find(x => x.id === paperId);
+            if (!p) return;
+            p.upvoted = !p.upvoted;
+            p.upvotes += p.upvoted ? 1 : -1;
+            saveDB();
+            renderPapersFull();
+        }
+
+        function renderPapersFull() {
+            document.getElementById('papers-full-list').innerHTML = DB.papers.map(p => {
+                const linkedRepo = DB.repos.find(r => r.id === p.linkedRepoId);
+                return `
+                    <div class="brutal-box bg-white p-5 flex flex-col justify-between gap-4">
+                        <div>
+                            <div class="flex justify-between items-center mb-2 font-mono text-[10px] font-bold">
+                                <span class="bg-brand-bg border border-brand-black px-2 py-0.5 text-brand-blue">${p.arxiv}</span>
+                                <span class="text-gray-400">${p.date}</span>
+                            </div>
+                            <h2 class="font-black text-lg leading-snug mb-2">${p.title}</h2>
+                            <p class="font-mono text-[11px] text-gray-500 mb-3">${p.authors}</p>
+                            <p class="text-xs text-gray-700 leading-relaxed">${p.abstract}</p>
+                        </div>
+                        <div class="flex flex-wrap justify-between items-center gap-2 pt-3 border-t-2 border-gray-200">
+                            <div class="flex items-center gap-2">
+                                <button onclick="upvotePaper('${p.id}')" class="brutal-btn-secondary px-3 py-1 text-xs flex items-center gap-1.5 ${p.upvoted ? '!bg-brand-yellow' : ''}">
+                                    <i class="fa-solid fa-caret-up"></i> Upvote (${p.upvotes})
+                                </button>
+                                ${p.url ? `<a href="${p.url}" target="_blank" rel="noopener noreferrer" class="brutal-btn-secondary px-3 py-1 text-xs flex items-center gap-1.5"><i class="fa-solid fa-book"></i> Read Paper <i class="fa-solid fa-arrow-up-right-from-square text-[9px]"></i></a>` : ''}
+                            </div>
+                            ${linkedRepo ? `<button onclick="navigateTo('repo', '${linkedRepo.id}')" class="text-xs font-mono font-bold text-brand-orange hover:underline">Open Linked Payload: ${linkedRepo.name} &rarr;</button>` : ''}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function renderOrgsFull() {
+            document.getElementById('orgs-full-grid').innerHTML = DB.orgs.map(o => {
+                const orgRepos = DB.repos.filter(r => r.org === o.id);
+                return `
+                    <div onclick="filterByOrg('${o.id}')" class="brutal-box brutal-box-hover bg-white p-5 cursor-pointer flex flex-col justify-between gap-4">
+                        <div class="flex items-start gap-4">
+                            <div class="w-12 h-12 ${o.bg} font-black text-xl flex items-center justify-center border-2 border-brand-black flex-shrink-0">${o.badge}</div>
+                            <div>
+                                <h3 class="font-black text-lg">${o.name}</h3>
+                                <p class="font-mono text-[10px] text-gray-500 mb-2"><i class="fa-solid fa-location-dot mr-1"></i>${o.location}</p>
+                                <p class="text-xs text-gray-700 leading-relaxed">${o.desc}</p>
+                            </div>
+                        </div>
+                        <div class="flex justify-between items-center pt-3 border-t-2 border-gray-200 font-mono text-xs font-bold">
+                            <span class="text-brand-blue">${orgRepos.length > 0 ? orgRepos.length + ' Active Payloads' : 'Official Space Org'}</span>
+                            <div class="flex items-center gap-3">
+                                ${o.url ? `<a href="${o.url}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" class="text-brand-black hover:text-brand-blue underline flex items-center gap-1">Official Site <i class="fa-solid fa-arrow-up-right-from-square text-[9px]"></i></a>` : ''}
+                                ${orgRepos.length > 0 ? `<span class="text-brand-orange">Filter Hub &rarr;</span>` : ''}
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // ============================================================
+        // 8. ORBITAL LAUNCHPAD (GITHUB FETCH, LOCAL FILE, S-BAND PUSH)
+        // ============================================================
+        function selectLaunchType(type) {
+            launchType = type;
+            ['model', 'dataset', 'space'].forEach(t => {
+                const btn = document.getElementById(`ltype-${t}`);
+                if (t === type) {
+                    btn.className = 'border-2 border-brand-black p-2.5 flex flex-col items-center gap-1 bg-brand-orange text-white font-black shadow-[2px_2px_0_#0F172A]';
+                } else {
+                    btn.className = 'border-2 border-brand-black p-2.5 flex flex-col items-center gap-1 bg-white text-brand-black font-black hover:bg-brand-bg';
+                }
+            });
+        }
+
+        function loadSampleTemplate() {
+            const templates = {
+                model: '# Orbital Nano-Model\n\nQuantized INT4 cognitive payload engineered for LEO CubeSat edge inference.\n\n### Telemetry Targets\n- Radiation Tolerance: 50 kRad\n- Memory Footprint: < 32 MB',
+                dataset: '# Cosmic Radiation & Telemetry Dataset\n\ntimestamp_utc,lat,lng,rad_uSv_h,solar_flux\n2026-12-14T08:00:00Z,25.03,121.56,1.31,148.2\n2026-12-14T08:05:00Z,31.14,135.20,1.44,149.0',
+                space: '# Orbital Edge Space App\n\nInteractive telemetry dashboard & inference bridge for ground-to-orbit S-Band nodes.'
+            };
+            document.getElementById('lp-name').value = `orbital-${launchType}-${Math.floor(100 + Math.random() * 900)}`;
+            document.getElementById('lp-content').value = templates[launchType];
+        }
+
+        async function fetchFromGitHub() {
+            const input = document.getElementById('lp-github-input').value.trim().replace(/^https?:\/\/github\.com\//, '').replace(/\/$/, '');
+            if (!input || !input.includes('/')) {
+                showToast('<span class="text-brand-orange font-bold">INVALID REPO</span><br>Enter format: owner/repo (e.g. nasa/fprime)');
+                return;
+            }
+            showToast(`<span class="text-brand-yellow font-bold">FETCHING GITHUB</span><br>Querying ${escapeHTML(input)}...`);
+            try {
+                const res = await fetch(`https://api.github.com/repos/${input}`);
+                if (!res.ok) throw new Error('Repo not found or rate limited');
+                const data = await res.json();
+                document.getElementById('lp-org').value = data.owner.login;
+                document.getElementById('lp-name').value = data.name;
+                document.getElementById('lp-content').value = `# ${data.full_name}\n\n${data.description || 'Imported open-source aerospace repository.'}\n\n### GitHub Telemetry\n- Stars: ${data.stargazers_count}\n- Language: ${data.language || 'Multi'}\n- Source: ${data.html_url}`;
+                showToast(`<span class="text-green-400 font-bold">GITHUB IMPORTED</span><br>Loaded metadata for ${escapeHTML(data.full_name)}`);
+            } catch (e) {
+                const [owner, repoName] = input.split('/');
+                document.getElementById('lp-org').value = owner;
+                document.getElementById('lp-name').value = repoName;
+                document.getElementById('lp-content').value = `# ${input}\n\nImported from https://github.com/${input} for orbital deployment.`;
+                showToast(`<span class="text-brand-yellow font-bold">OFFLINE IMPORT</span><br>Prepared manifest for ${escapeHTML(input)}.`);
+            }
+        }
+
+        function handleLocalFileUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                uploadedLocalFile = {
+                    name: file.name,
+                    size: `${(file.size / 1024).toFixed(1)} KB`,
+                    content: String(e.target.result).slice(0, 25000)
+                };
+                document.getElementById('lp-file-status-text').innerText = `Attached: ${file.name} (${uploadedLocalFile.size})`;
+                document.getElementById('lp-uploaded-files-badge').classList.remove('hidden');
+                if (!document.getElementById('lp-name').value) {
+                    document.getElementById('lp-name').value = file.name.replace(/\.[^/.]+$/, '');
+                }
+                showToast(`<span class="text-green-400 font-bold">FILE ATTACHED</span><br>${escapeHTML(file.name)} ready for S-Band uplink.`);
+            };
+            reader.readAsText(file);
+        }
+
+        function clearLocalUpload() {
+            uploadedLocalFile = null;
+            document.getElementById('lp-file-input').value = '';
+            document.getElementById('lp-uploaded-files-badge').classList.add('hidden');
+        }
+
+        // ============================================================
+        // 9. THREE.JS 3D BLUEPRINT TELEMETRY + UPLINK ENGINE
+        // ============================================================
+        let scene, camera, renderer, earthGroup, satGroup, satMesh, stationMat, signalCone;
+        let orbitTime = 0;
+        let hasAOS = false;
+        let isDeploying = false;
+        let deployProgress = 0;
+        let isDraggingGlobe = false;
+        let prevMouse = { x: 0, y: 0 };
+        const orbitRadius = 2.35;
+
+        function initThreeJS() {
+            const container = document.getElementById('canvas-container');
+            if (!container || typeof THREE === 'undefined') return;
+
+            scene = new THREE.Scene();
+            const width = container.clientWidth || 400;
+            const height = container.clientHeight || 300;
+            camera = new THREE.PerspectiveCamera(40, width / height, 0.1, 1000);
+            camera.position.set(0, 0, 5.1);
+
+            renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+            renderer.setSize(width, height);
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+            container.appendChild(renderer.domElement);
+
+            // Blueprint Earth
+            earthGroup = new THREE.Group();
+            scene.add(earthGroup);
+
+            const earthGeo = new THREE.SphereGeometry(1.45, 22, 22);
+            earthGroup.add(new THREE.Mesh(earthGeo, new THREE.MeshBasicMaterial({ color: 0xffffff })));
+            earthGroup.add(new THREE.LineSegments(
+                new THREE.WireframeGeometry(earthGeo),
+                new THREE.LineBasicMaterial({ color: 0x0047AB })
+            ));
+
+            // Ground Station Marker
+            stationMat = new THREE.MeshBasicMaterial({ color: 0x0F172A });
+            const station = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.1, 0.1), stationMat);
+            station.position.set(0, 0, 1.45);
+            earthGroup.add(station);
+
+            // Orbit Ring
+            const orbitRing = new THREE.Mesh(
+                new THREE.RingGeometry(orbitRadius - 0.015, orbitRadius + 0.015, 64),
+                new THREE.MeshBasicMaterial({ color: 0x0F172A, side: THREE.DoubleSide, transparent: true, opacity: 0.25 })
+            );
+            orbitRing.rotation.x = Math.PI / 2.2;
+            orbitRing.rotation.y = Math.PI / 8;
+            scene.add(orbitRing);
+
+            // Satellite & Targeting Cone
+            satGroup = new THREE.Group();
+            satMesh = new THREE.Mesh(new THREE.BoxGeometry(0.13, 0.13, 0.13), new THREE.MeshBasicMaterial({ color: 0x0F172A }));
+            satGroup.add(satMesh);
+
+            const panels = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.025, 0.09), new THREE.MeshBasicMaterial({ color: 0x0047AB }));
+            satGroup.add(panels);
+
+            const coneGeo = new THREE.ConeGeometry(0.32, 0.9, 4, 1, false);
+            coneGeo.translate(0, -0.45, 0);
+            signalCone = new THREE.Mesh(coneGeo, new THREE.MeshBasicMaterial({ color: 0xFF4F00, transparent: true, opacity: 0, wireframe: true }));
+            signalCone.rotation.x = Math.PI;
+            satGroup.add(signalCone);
+            scene.add(satGroup);
+
+            // Interactive Drag Controls (Mouse & Touch)
+            container.addEventListener('mousedown', (e) => { isDraggingGlobe = true; prevMouse = { x: e.clientX, y: e.clientY }; });
+            window.addEventListener('mouseup', () => { isDraggingGlobe = false; });
+            window.addEventListener('mousemove', (e) => {
+                if (!isDraggingGlobe || !earthGroup) return;
+                earthGroup.rotation.y += (e.clientX - prevMouse.x) * 0.008;
+                earthGroup.rotation.x += (e.clientY - prevMouse.y) * 0.005;
+                prevMouse = { x: e.clientX, y: e.clientY };
+            });
+
+            container.addEventListener('touchstart', (e) => {
+                if (e.touches.length === 1) {
+                    isDraggingGlobe = true;
+                    prevMouse = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+                }
+            }, { passive: true });
+            window.addEventListener('touchend', () => { isDraggingGlobe = false; });
+            container.addEventListener('touchmove', (e) => {
+                if (!isDraggingGlobe || e.touches.length !== 1 || !earthGroup) return;
+                earthGroup.rotation.y += (e.touches[0].clientX - prevMouse.x) * 0.008;
+                earthGroup.rotation.x += (e.touches[0].clientY - prevMouse.y) * 0.005;
+                prevMouse = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+            }, { passive: true });
+
+            window.addEventListener('resize', resizeThreeCanvas);
+            animateTelemetry();
+        }
+
+        function resizeThreeCanvas() {
+            const container = document.getElementById('canvas-container');
+            if (!container || !renderer || !camera || container.clientWidth === 0) return;
+            camera.aspect = container.clientWidth / container.clientHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(container.clientWidth, container.clientHeight);
+        }
+
+        function forceAOSWindow() {
+            // Set orbit angle directly to front line-of-sight (Z > 0.3)
+            orbitTime = (Math.PI / 2) / 0.55;
+            showToast('<span class="text-brand-yellow font-bold">AOS LOCKED</span><br>Fast-forwarded satellite into Ground Station line-of-sight.');
+        }
+
+        function appendLaunchLog(msg, type = 'info') {
+            const consoleEl = document.getElementById('execution-console');
+            consoleEl.classList.remove('hidden');
+            const color = type === 'success' ? 'text-green-400 font-bold' : (type === 'error' ? 'text-brand-orange font-bold' : 'text-gray-300');
+            const ts = new Date().toISOString().substring(11, 19);
+            consoleEl.innerHTML += `<div><span class="text-gray-500">[${ts}]</span> <span class="${color}">${escapeHTML(msg)}</span></div>`;
+            consoleEl.scrollTop = consoleEl.scrollHeight;
+        }
+
+        function startOrbitalUplink() {
+            const name = document.getElementById('lp-name').value.trim();
+            if (!name) {
+                showToast('<span class="text-brand-orange font-bold">MISSING REPO NAME</span><br>Please enter a Repository Name or click Load Template.');
+                return;
+            }
+            if (!hasAOS) {
+                forceAOSWindow();
+            }
+            if (isDeploying) return;
+
+            isDeploying = true;
+            deployProgress = 0;
+            const btn = document.getElementById('btn-deploy');
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Transmitting over S-Band...';
+            document.getElementById('execution-console').innerHTML = '';
+            appendLaunchLog(`HANDSHAKE OK. TARGET: ORBIT-1 (550KM LEO).`, 'info');
+            appendLaunchLog(`PACKAGING ${launchType.toUpperCase()}: ${name}...`, 'info');
+        }
+
+        function finishOrbitalUplink() {
+            const org = document.getElementById('lp-org').value.trim() || 'Open Space Community';
+            const name = document.getElementById('lp-name').value.trim();
+            const task = document.getElementById('lp-task').value;
+            const orbit = document.getElementById('lp-orbit').value;
+            const library = document.getElementById('lp-lib').value;
+            const content = document.getElementById('lp-content').value.trim() || `# ${org}/${name}\n\nDeployed via OrbitFace S-Band Uplink.`;
+            const ghInput = document.getElementById('lp-github-input').value.trim().replace(/^https?:\/\/github\.com\//, '').replace(/\/$/, '');
+
+            const newId = 'repo-user-' + Date.now();
+            const files = [{ name: 'MANIFEST.md', size: `${(content.length / 1024 + 0.2).toFixed(1)} KB`, content }];
+            if (uploadedLocalFile) files.push(uploadedLocalFile);
+
+            const newRepo = {
+                id: newId,
+                type: launchType,
+                org,
+                name,
+                githubRepo: ghInput && ghInput.includes('/') ? ghInput : null,
+                githubUrl: ghInput && ghInput.includes('/') ? `https://github.com/${ghInput}` : null,
+                installCmd: ghInput && ghInput.includes('/') ? `git clone https://github.com/${ghInput}.git` : `orbitface pull ${org}/${name}`,
+                task,
+                orbit,
+                library,
+                radTol: '50 kRad',
+                radScore: 89,
+                ram: '32 MB',
+                ramMb: 32,
+                power: '180 mW',
+                efficiency: 14.2,
+                uplinks: 1,
+                likes: 1,
+                liked: true,
+                updated: 'Just now',
+                timestamp: Date.now(),
+                manifest: content,
+                files,
+                discussions: [{ author: org, time: 'Just now', text: 'Initial orbital deployment verified with Proof of Space Computation (PoSC).' }]
+            };
+
+            DB.repos.unshift(newRepo);
+            saveDB();
+
+            appendLaunchLog(`PoSC VERIFIED. RAD SEED: ${document.getElementById('tel-rad').innerText}.`, 'success');
+            appendLaunchLog(`REPOSITORY LIVE AT ORBITFACE/${org}/${name}`, 'success');
+
+            const btn = document.getElementById('btn-deploy');
+            btn.disabled = false;
+            btn.innerHTML = '<i class="fa-solid fa-satellite-dish"></i> Execute S-Band Uplink (Publish to Hub)';
+            clearLocalUpload();
+
+            showToast(`<span class="text-green-400 font-bold">UPLINK PUBLISHED!</span><br>Opening ${escapeHTML(org)}/${escapeHTML(name)}...`);
+            setTimeout(() => navigateTo('repo', newId), 900);
+        }
+
+        function animateTelemetry() {
+            requestAnimationFrame(animateTelemetry);
+            orbitTime += 0.015;
+
+            if (earthGroup && !isDraggingGlobe) {
+                earthGroup.rotation.y += 0.002;
+            }
+
+            if (satGroup) {
+                const angle = orbitTime * 0.55;
+                const vec = new THREE.Vector3(orbitRadius * Math.cos(angle), 0, orbitRadius * Math.sin(angle));
+                vec.applyEuler(new THREE.Euler(Math.PI / 2.2, Math.PI / 8, 0));
+                satGroup.position.copy(vec);
+                satGroup.lookAt(0, 0, 0);
+
+                hasAOS = satGroup.position.z > 0.25;
+
+                const lat = (Math.asin(Math.max(-1, Math.min(1, satGroup.position.y / orbitRadius))) * (180 / Math.PI)).toFixed(1);
+                const lng = (Math.atan2(satGroup.position.x, satGroup.position.z) * (180 / Math.PI)).toFixed(1);
+                const elCoords = document.getElementById('tel-coords');
+                const elRad = document.getElementById('tel-rad');
+                const elAOS = document.getElementById('aos-indicator');
+
+                if (elCoords) elCoords.innerText = `${lat}° / ${lng}°`;
+                if (elRad && Math.random() < 0.08) elRad.innerText = `${(1.12 + Math.random() * 0.35).toFixed(2)} µSv/h`;
+
+                if (hasAOS) {
+                    if (elAOS) {
+                        elAOS.innerText = 'AOS_ACTIVE';
+                        elAOS.className = 'text-[10px] font-mono font-bold bg-brand-orange text-white px-1.5 py-0.5 border border-white';
+                    }
+                    signalCone.material.opacity = 0.45;
+                    satMesh.material.color.setHex(0xFF4F00);
+                    stationMat.color.setHex(0xFF4F00);
+                } else {
+                    if (elAOS) {
+                        elAOS.innerText = 'LOS_WAIT';
+                        elAOS.className = 'text-[10px] font-mono font-bold bg-gray-300 text-gray-700 px-1.5 py-0.5 border border-brand-black';
+                    }
+                    signalCone.material.opacity = 0;
+                    satMesh.material.color.setHex(0x0F172A);
+                    stationMat.color.setHex(0x0F172A);
+                }
+
+                // Uplink progress
+                if (isDeploying) {
+                    const txtStatus = document.getElementById('uplink-status-text');
+                    const txtPercent = document.getElementById('uplink-percentage');
+                    const bar = document.getElementById('uplink-progress-bar');
+
+                    if (hasAOS) {
+                        deployProgress += 1.4;
+                        txtStatus.innerText = 'SYS_TX // UPLINKING PACKETS TO LEO-1...';
+                        txtStatus.className = 'text-[10px] font-mono font-bold text-brand-orange uppercase';
+                        bar.className = 'bg-brand-orange h-full transition-all duration-150';
+
+                        if (deployProgress >= 100) {
+                            deployProgress = 100;
+                            isDeploying = false;
+                            txtStatus.innerText = 'SYS_DONE // PAYLOAD IN ORBIT';
+                            txtStatus.className = 'text-[10px] font-mono font-bold text-green-400 uppercase';
+                            bar.className = 'bg-green-400 h-full transition-all duration-150';
+                            finishOrbitalUplink();
+                        }
+                    } else {
+                        txtStatus.innerText = 'SYS_HOLD // TARGET BELOW HORIZON (CLICK ALIGN AOS)';
+                        txtStatus.className = 'text-[10px] font-mono font-bold text-red-400 uppercase';
+                        bar.className = 'bg-red-500 h-full transition-all duration-150';
+                    }
+
+                    bar.style.width = `${deployProgress}%`;
+                    txtPercent.innerText = `${Math.floor(deployProgress).toString().padStart(2, '0')}%`;
+                }
+            }
+
+            if (renderer && scene && camera) {
+                renderer.render(scene, camera);
+            }
+        }
+
+        // ============================================================
+        // 10. BOOTSTRAP ON WINDOW LOAD
+        // ============================================================
+        window.onload = function () {
+            initThreeJS();
+            navigateTo('hub');
+        };
+    </script>
+</body>
+</html>

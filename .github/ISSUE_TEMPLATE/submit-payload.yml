@@ -1,0 +1,31 @@
+name: 🛰️ Submit Orbital AI Payload
+description: Propose a real open-source Space AI model, dataset, or flight software repo to OrbitFace
+title: "[PAYLOAD]: "
+labels: ["new-payload", "triage"]
+body:
+  - type: input
+    id: github_url
+    attributes:
+      label: GitHub Repository URL
+      placeholder: https://github.com/owner/repo
+    validations:
+      required: true
+  - type: dropdown
+    id: category
+    attributes:
+      label: Space Task Category
+      options:
+        - Cosmic Vision
+        - Flight SW & Robotics
+        - Astro-RL & Orbits
+        - Deep Space Audio & SDR
+        - Space Datasets
+    validations:
+      required: true
+  - type: textarea
+    id: description
+    attributes:
+      label: Why is this project useful / fun / awesome?
+      placeholder: Explain what it does and how developers can run it...
+    validations:
+      required: true

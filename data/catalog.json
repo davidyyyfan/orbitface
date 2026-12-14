@@ -1,0 +1,222 @@
+[
+  {
+    "org": "NASA-IMPACT",
+    "name": "Prithvi-EO-2.0",
+    "type": "model",
+    "task": "Cosmic Vision",
+    "orbit": "LEO",
+    "library": "PyTorch",
+    "github": "https://github.com/NASA-IMPACT/Prithvi-EO-2.0",
+    "install": "git clone https://github.com/NASA-IMPACT/Prithvi-EO-2.0.git",
+    "summary": "NASA & IBM 300M/600M Geospatial Foundation Model for Earth Observation."
+  },
+  {
+    "org": "Clay Foundation",
+    "name": "model",
+    "type": "model",
+    "task": "Cosmic Vision",
+    "orbit": "LEO",
+    "library": "PyTorch",
+    "github": "https://github.com/Clay-foundation/model",
+    "install": "pip install git+https://github.com/Clay-foundation/model.git",
+    "summary": "Open-source Apache-2.0 foundation model and interface for Earth imagery."
+  },
+  {
+    "org": "Open Space Community",
+    "name": "segment-geospatial",
+    "type": "model",
+    "task": "Cosmic Vision",
+    "orbit": "Ground-to-Orbit",
+    "library": "PyTorch",
+    "github": "https://github.com/opengeos/segment-geospatial",
+    "install": "pip install segment-geospatial",
+    "summary": "Segment Anything (SAM) for satellite imagery using text prompts."
+  },
+  {
+    "org": "AllenAI",
+    "name": "satlas",
+    "type": "model",
+    "task": "Cosmic Vision",
+    "orbit": "LEO",
+    "library": "PyTorch",
+    "github": "https://github.com/allenai/satlas",
+    "install": "git clone https://github.com/allenai/satlas.git",
+    "summary": "Global AI-generated geospatial data and SatlasPretrain foundation weights."
+  },
+  {
+    "org": "Microsoft",
+    "name": "torchgeo",
+    "type": "model",
+    "task": "Cosmic Vision",
+    "orbit": "LEO",
+    "library": "PyTorch",
+    "github": "https://github.com/microsoft/torchgeo",
+    "install": "pip install torchgeo",
+    "summary": "PyTorch domain library for multi-spectral satellite datasets and models."
+  },
+  {
+    "org": "ESA Φ-lab",
+    "name": "pynas",
+    "type": "model",
+    "task": "Cosmic Vision",
+    "orbit": "LEO",
+    "library": "Python",
+    "github": "https://github.com/ESA-PhiLab/pynas",
+    "install": "git clone https://github.com/ESA-PhiLab/pynas.git",
+    "summary": "Evolutionary Neural Architecture Search for on-board satellite edge AI."
+  },
+  {
+    "org": "SpaceML",
+    "name": "karman",
+    "type": "model",
+    "task": "Astro-RL & Orbits",
+    "orbit": "LEO",
+    "library": "PyTorch",
+    "github": "https://github.com/spaceml-org/karman",
+    "install": "git clone https://github.com/spaceml-org/karman.git",
+    "summary": "Data-driven thermospheric density forecasting for LEO satellite drag."
+  },
+  {
+    "org": "Open Space Community",
+    "name": "eo-learn",
+    "type": "model",
+    "task": "Cosmic Vision",
+    "orbit": "LEO",
+    "library": "Python",
+    "github": "https://github.com/sentinel-hub/eo-learn",
+    "install": "pip install eo-learn",
+    "summary": "Modular Python framework bridging Sentinel-2 imagery and ML pipelines."
+  },
+  {
+    "org": "NASA / JPL",
+    "name": "fprime",
+    "type": "space",
+    "task": "Flight SW & Robotics",
+    "orbit": "Deep Space",
+    "library": "C++ / Flight",
+    "github": "https://github.com/nasa/fprime",
+    "install": "pip install fprime-tools",
+    "summary": "Flight-proven C++ flight software that flew on NASA's Mars Helicopter."
+  },
+  {
+    "org": "NASA / JPL",
+    "name": "cfs",
+    "type": "space",
+    "task": "Flight SW & Robotics",
+    "orbit": "Deep Space",
+    "library": "C++ / Flight",
+    "github": "https://github.com/nasa/cfs",
+    "install": "git clone --recursive https://github.com/nasa/cfs.git",
+    "summary": "NASA Core Flight System used on LRO, Parker Solar Probe, and Artemis."
+  },
+  {
+    "org": "NASA / JPL",
+    "name": "openmct",
+    "type": "space",
+    "task": "Flight SW & Robotics",
+    "orbit": "Ground-to-Orbit",
+    "library": "JavaScript / Web",
+    "github": "https://github.com/nasa/openmct",
+    "install": "git clone https://github.com/nasa/openmct.git",
+    "summary": "NASA's web-based Mission Control telemetry visualization framework."
+  },
+  {
+    "org": "NASA / JPL",
+    "name": "astrobee",
+    "type": "space",
+    "task": "Flight SW & Robotics",
+    "orbit": "LEO",
+    "library": "C++ / Flight",
+    "github": "https://github.com/nasa/astrobee",
+    "install": "git clone https://github.com/nasa/astrobee.git",
+    "summary": "ROS autonomy & vision stack for free-flying robots aboard the ISS."
+  },
+  {
+    "org": "NASA / JPL",
+    "name": "open-source-rover",
+    "type": "space",
+    "task": "Flight SW & Robotics",
+    "orbit": "Ground-to-Orbit",
+    "library": "Python",
+    "github": "https://github.com/nasa-jpl/open-source-rover",
+    "install": "git clone https://github.com/nasa-jpl/open-source-rover.git",
+    "summary": "Build-it-yourself 6-wheel Mars rover powered by Raspberry Pi."
+  },
+  {
+    "org": "Open Space Community",
+    "name": "basilisk",
+    "type": "space",
+    "task": "Astro-RL & Orbits",
+    "orbit": "LEO",
+    "library": "C++ / Flight",
+    "github": "https://github.com/AVSLab/basilisk",
+    "install": "pip install \"bsk[all]\"",
+    "summary": "High-speed C++/Python spacecraft physics simulator for RL training."
+  },
+  {
+    "org": "ESA Φ-lab",
+    "name": "pykep",
+    "type": "space",
+    "task": "Astro-RL & Orbits",
+    "orbit": "Deep Space",
+    "library": "Python",
+    "github": "https://github.com/esa/pykep",
+    "install": "conda install -c conda-forge pykep",
+    "summary": "ESA library for interplanetary trajectory design and gravity assists."
+  },
+  {
+    "org": "Open Space Community",
+    "name": "satellite-js",
+    "type": "space",
+    "task": "Astro-RL & Orbits",
+    "orbit": "Ground-to-Orbit",
+    "library": "JavaScript / Web",
+    "github": "https://github.com/shashwatak/satellite-js",
+    "install": "npm install satellite.js",
+    "summary": "Real-time SGP4/SDP4 satellite orbit propagation in JavaScript."
+  },
+  {
+    "org": "Open Space Community",
+    "name": "gr-satellites",
+    "type": "space",
+    "task": "Deep Space Audio & SDR",
+    "orbit": "Ground-to-Orbit",
+    "library": "Python",
+    "github": "https://github.com/daniestevez/gr-satellites",
+    "install": "git clone https://github.com/daniestevez/gr-satellites.git",
+    "summary": "GNU Radio telemetry decoders for real passing CubeSats via RTL-SDR."
+  },
+  {
+    "org": "Open Space Community",
+    "name": "python-skyfield",
+    "type": "dataset",
+    "task": "Astro-RL & Orbits",
+    "orbit": "Ground-to-Orbit",
+    "library": "Python",
+    "github": "https://github.com/skyfielders/python-skyfield",
+    "install": "pip install skyfield",
+    "summary": "High-precision astronomy and NORAD TLE satellite pass calculations."
+  },
+  {
+    "org": "Open Space Community",
+    "name": "lightkurve",
+    "type": "dataset",
+    "task": "Space Datasets",
+    "orbit": "Deep Space",
+    "library": "Python",
+    "github": "https://github.com/lightkurve/lightkurve",
+    "install": "pip install lightkurve",
+    "summary": "Hunt real exoplanets using NASA Kepler & TESS space telescope data."
+  },
+  {
+    "org": "UC Berkeley SETI",
+    "name": "blimpy",
+    "type": "dataset",
+    "task": "Deep Space Audio & SDR",
+    "orbit": "Deep Space",
+    "library": "Python",
+    "github": "https://github.com/UCBerkeleySETI/blimpy",
+    "install": "pip install blimpy",
+    "summary": "Breakthrough Listen radio telescope data pipeline searching for ETI."
+  }
+]

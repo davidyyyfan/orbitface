@@ -1,0 +1,20 @@
+{
+  "name": "orbitface",
+  "version": "1.0.0",
+  "description": "OrbitFace \u2014 Hugging Face in Space. Open-source hub for Orbital AI, Flight Software & Cosmic Datasets.",
+  "scripts": {
+    "dev": "npx serve . -p 8080",
+    "start": "npx serve . -p 8080"
+  },
+  "keywords": [
+    "space",
+    "ai",
+    "huggingface",
+    "satellite",
+    "nasa",
+    "esa",
+    "cubesat",
+    "threejs"
+  ],
+  "license": "Apache-2.0"
+}
