@@ -7,7 +7,7 @@
 *“Maximize the light cone of consciousness.”*
 
 [![License](https://img.shields.io/badge/License-Apache_2.0-FF4F00?style=for-the-badge)](./LICENSE)
-[![Live Hub](https://img.shields.io/badge/OrbitFace-Live_Hub-0047AB?style=for-the-badge&logo=github)](https://github.com/YOUR_USERNAME/orbitface)
+[![Live Hub](https://img.shields.io/badge/OrbitFace-Live_Hub-0047AB?style=for-the-badge&logo=github)](https://github.com/davidyyyfan/orbitface)
 [![Python SDK](https://img.shields.io/badge/SDK-Python_3.9+-FFEA00?style=for-the-badge&logo=python&logoColor=0F172A)](./sdk)
 [![PRs Welcome](https://img.shields.io/badge/PRs-Welcome-10B981?style=for-the-badge)](./CONTRIBUTING.md)
 
@@ -56,7 +56,7 @@ AI is no longer confined to Earth-bound data centers. From **NASA/IBM's Prithvi 
 
 ```bash
 # Clone the repository
-git clone https://github.com/YOUR_USERNAME/orbitface.git
+git clone https://github.com/davidyyyfan/orbitface.git
 cd orbitface
 
 # Start a local static server (Python 3)
